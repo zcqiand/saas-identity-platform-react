@@ -1,13 +1,16 @@
-// M01.F01 — tenant-scoped 成员管理（列表 / 创建 / 邀请 / 详情 / 编辑 / 启停 / 角色 / 删除）
+// M01.F01 — tenant-scoped 成员管理（列表 / 创建 / 详情 / 编辑 / 启停 / 角色 / 删除）
 // 走 tenantMembersListTenantUsers / createTenantUser / updateTenantUser /
-// getTenantUser / inviteTenantUser / changeTenantUserStatus / deleteTenantUser /
+// getTenantUser / changeTenantUserStatus / deleteTenantUser /
 // assignTenantMemberRoles（orval 1:1 端点，类型只用生成物）
 // @entry M00.F02.I01 — 成员列表（本页表格，tenantMembersListTenantUsers，支持分页与状态过滤）
 // @entry M00.F02.I02 — 创建成员（「创建成员」弹窗，createTenantUser + 二步 assignRoles）
 // @entry M00.F02.I03 — 成员详情（行内「详情」弹层，tenantMembersGetTenantUser）
 // @entry M00.F02.I04 — 编辑成员（email/mobile 全字段，updateTenantUser）
-// @entry M00.F02.I06 — 邀请成员（「邀请成员」弹窗，tenantMembersInviteTenantUser）
 // @entry M00.F02.I08 — 独立启停（行内「停用/启用」+ ConfirmDialog，changeTenantUserStatus）
+// 退役注记：M00.F02.I06 邀请成员 UI 已随 nextjs 邀请链退役同批回放（2026-11-04 人裁：
+// nextjs 退役邀请链改「搜索选人直建」，shared tsp invitations op 退役挂账另批走人批
+// 正门 ADR-0029）——本页摘除邀请按钮/弹窗/mutation；树行 I06 归 shared SSOT 不动，
+// trace 缺引用落软告警（nextjs 先例）。
 
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
@@ -19,7 +22,6 @@ import {
   tenantMembersCreateTenantUser,
   tenantMembersDeleteTenantUser,
   tenantMembersGetTenantUser,
-  tenantMembersInviteTenantUser,
   tenantMembersListTenantUsers,
   tenantMembersUpdateTenantUser,
 } from "@/api/endpoints/tenant-members/tenant-members";
@@ -154,16 +156,6 @@ export function UserListPage() {
     onError: (err) => toast.error(`创建失败：${toApiError(err).message}`),
   });
 
-  const inviteMut = useMutation({
-    mutationFn: (data: { email?: string; mobile?: string }) =>
-      tenantMembersInviteTenantUser(tenantId!, data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["tenantMembersListTenantUsers", tenantId] });
-      toast.success("邀请已发送");
-    },
-    onError: (err) => toast.error(`邀请失败：${toApiError(err).message}`),
-  });
-
   const updateMut = useMutation({
     mutationFn: ({ userId, data }: { userId: string; data: UpdateSysUserRequest }) =>
       tenantMembersUpdateTenantUser(tenantId!, userId, data),
@@ -204,7 +196,6 @@ export function UserListPage() {
   });
 
   const [createOpen, setCreateOpen] = useState(false);
-  const [inviteOpen, setInviteOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<MemberUserRow | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<MemberUserRow | null>(null);
   const [roleTarget, setRoleTarget] = useState<MemberUserRow | null>(null);
@@ -236,14 +227,9 @@ export function UserListPage() {
         title="用户管理"
         description={`${tenantLabel} 的所有用户`}
         actions={
-          <>
-            <Button variant="outline" onClick={() => setInviteOpen(true)} data-fn="M00.F02.I06">
-              邀请成员
-            </Button>
-            <Button onClick={() => setCreateOpen(true)} data-fn="M01.F04.I03">
-              创建成员
-            </Button>
-          </>
+          <Button onClick={() => setCreateOpen(true)} data-fn="M01.F04.I03">
+            创建成员
+          </Button>
         }
       />
       <Card>
@@ -436,26 +422,6 @@ export function UserListPage() {
             await roleAssignMut.mutateAsync({ userId: res.data.id, roleIds });
           }
           setCreateOpen(false);
-        }}
-      />
-
-      <CrudDialog
-        open={inviteOpen}
-        onOpenChange={setInviteOpen}
-        title="邀请成员"
-        description="发送邀请（后端语义：新建 status=invited 的成员，username 取邮箱前缀；无邀请链接展示面）。"
-        fields={[
-          { name: "email", label: "邮箱", required: true, placeholder: "ivy@acme.io" },
-          { name: "mobile", label: "手机号", placeholder: "13800000000" },
-        ]}
-        submitText="发送邀请"
-        loading={inviteMut.isPending}
-        onSubmit={async (values) => {
-          await inviteMut.mutateAsync({
-            email: (values.email as string) || undefined,
-            mobile: (values.mobile as string) || undefined,
-          });
-          setInviteOpen(false);
         }}
       />
 

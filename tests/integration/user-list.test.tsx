@@ -90,21 +90,9 @@ describe("成员管理页（tenant-scoped 用户列表）", () => {
     expect(row).toBeTruthy();
   });
 
-  it("邀请成员：邀请后新行出现", async () => {
-    mount();
-    await screen.findAllByTestId("user-row");
-    const email = `ivy-${Date.now()}@acme.io`;
-    const ivyUsername = email.split("@")[0]!;
-    fireEvent.click(screen.getByRole("button", { name: "邀请成员" }));
-    fireEvent.change(screen.getByLabelText(/^邮箱/), { target: { value: email } });
-    fireEvent.click(screen.getByRole("button", { name: "发送邀请" }));
-    // 后端语义：username=email 前缀、无邀请链接展示面（brief 断言核心=行出现）。
-    // 徽标不在此断言：nextjs invite 实建 tenant_member.status=active（与其自身
-    // seeds 的 invited 行漂移），后端零触碰——候选修复记入任务报告，不在前端硬凑。
-    const cell = await screen.findByText(ivyUsername);
-    const row = cell.closest("[data-testid='user-row']")!;
-    expect(row.textContent).toContain(email);
-  });
+  // 退役注记：「邀请成员：邀请后新行出现」用例随 nextjs 邀请链退役同批退役
+  // （2026-11-04 人裁；红证据=本用例对已删 invitations 路由 405，2026-12-03 gate L4）。
+  // 替代路径=创建成员弹窗（上例覆盖）；shared tsp invitations op 退役挂账另批。
 
   it("编辑成员：可改邮箱与手机号，弹窗无状态字段", async () => {
     mount();

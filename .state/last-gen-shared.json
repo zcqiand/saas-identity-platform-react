@@ -1,7 +1,7 @@
 {
-  "api_synced_sha": "2b72cea7fed42cae72d57c36724a65b884b9ef66",
-  "api_synced_at": "2026-11-01T09:39:55.197Z",
+  "api_synced_sha": "501219570c694dc29e0d084e9d35c113c724c439",
+  "api_synced_at": "2026-12-02T15:24:10.534Z",
   "api_synced_cmd": "gen-shared.ts",
-  "shared_sha": "2b72cea7fed42cae72d57c36724a65b884b9ef66",
+  "shared_sha": "501219570c694dc29e0d084e9d35c113c724c439",
   "consumer_repo": "saas-identity-platform-react"
 }
