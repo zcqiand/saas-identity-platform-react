@@ -35,7 +35,7 @@ import { useState } from "react";
 
 const FIELDS: FieldDef[] = [
   // 契约字段 tenantKey（shared OpenAPI；9/7 起 code→tenantKey，页面 2026-09-11 随 E2E 铺开迁移）
-  { name: "tenantKey", label: "Code", required: true, placeholder: "acme" },
+  { name: "tenantKey", label: "代码", required: true, placeholder: "acme" },
   { name: "name", label: "名称", required: true, placeholder: "ACME Corp" },
   {
     name: "status",
@@ -45,10 +45,16 @@ const FIELDS: FieldDef[] = [
     defaultValue: "active",
     options: [
       { value: "active", label: "启用" },
-      { value: "suspended", label: "暂停" },
+      { value: "suspended", label: "停用" },
     ],
   },
 ];
+
+// 编辑态：tenantKey 是身份字段（引用面：成员/应用/角色路径与 SSO clientId 接线），创建后不可改
+// （2026-11-04 人工测试反馈：编辑租户 Code 不应可编辑）
+const EDIT_FIELDS: FieldDef[] = FIELDS.map((f) =>
+  f.name === "tenantKey" ? { ...f, disabled: true } : f,
+);
 
 export function TenantListPage() {
   const { selectedTenant, setSelectedTenant } = useSelection();
@@ -93,17 +99,25 @@ export function TenantListPage() {
 
   const tenants = list.data ?? [];
 
+  // 已选中展示 key（2026-11-04 人工测试反馈：ACME Corp(acme)，不显示 UUID 前缀）。
+  // 旧 localStorage 条目缺 key 时从列表按 id 解析 tenantKey 兜底。
+  const selectedKey = selectedTenant
+    ? (tenants.find((t) => t.id === selectedTenant.id)?.tenantKey ??
+      selectedTenant.key ??
+      selectedTenant.id.slice(0, 8))
+    : null;
+
   return (
     <div className="space-y-6">
       <PageHeader
-        title="租户管理"
+        title="租户维护"
         description={
           <span>
             管理 SaaS 平台上的所有租户账号
             {selectedTenant && (
               <span className="ml-3 text-slate-500 text-xs">
                 · 已选中 <span className="font-medium text-slate-700">{selectedTenant.name}</span>
-                <code className="ml-1 font-mono">({selectedTenant.id.slice(0, 8)})</code>
+                <code className="ml-1 font-mono">({selectedKey})</code>
               </span>
             )}
           </span>
@@ -128,9 +142,10 @@ export function TenantListPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-12"></TableHead>
-                  <TableHead>Code</TableHead>
+                  {/* 2026-11-04 人工测试反馈：Code→代码；代码/状态定宽，名称吃剩余宽度 */}
+                  <TableHead className="w-32">代码</TableHead>
                   <TableHead>名称</TableHead>
-                  <TableHead>状态</TableHead>
+                  <TableHead className="w-20">状态</TableHead>
                   <TableHead className="text-right">操作</TableHead>
                 </TableRow>
               </TableHeader>
@@ -142,7 +157,9 @@ export function TenantListPage() {
                       key={t.id}
                       data-testid="tenant-row"
                       data-selected={isSelected ? "true" : "false"}
-                      onClick={() => setSelectedTenant({ id: t.id, name: t.name })}
+                      onClick={() =>
+                        setSelectedTenant({ id: t.id, name: t.name, key: t.tenantKey })
+                      }
                       className={cn(
                         "cursor-pointer transition-colors",
                         isSelected && "bg-blue-50 hover:bg-blue-100",
@@ -199,7 +216,7 @@ export function TenantListPage() {
         open={createOpen}
         onOpenChange={setCreateOpen}
         title="新建租户"
-        description="创建一个新的租户账号。Code 与名称不可重复。"
+        description="创建一个新的租户账号。代码与名称不可重复。"
         fields={FIELDS}
         submitText="创建"
         loading={createMut.isPending}
@@ -213,7 +230,7 @@ export function TenantListPage() {
         open={Boolean(editTarget)}
         onOpenChange={(o) => !o && setEditTarget(null)}
         title="编辑租户"
-        fields={FIELDS}
+        fields={EDIT_FIELDS}
         initialValues={
           editTarget
             ? { tenantKey: editTarget.tenantKey, name: editTarget.name, status: editTarget.status }

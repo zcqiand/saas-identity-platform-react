@@ -1,5 +1,3 @@
-"use client";
-
 // Selection Context — 页面级「焦点选中」状态（与 MenuTreePage 应用选择同构）。
 //
 // localStorage 持久化 schema（每次写入同步）：
@@ -13,16 +11,11 @@
 // 默认值（首次访问、未持久化场景）：
 //   - 租户 = msw 仓 TENANT_IDS.acme / 名称 "ACME Corp"
 //   - 应用 = lab-management / 名称 "建筑工程实验室管理系统"
+//
+// CLAUDE.md §2 硬规则：必须 lazy initializer 同步 hydrate，禁止 useState(default) + useEffect(load)
+// 反模式（会在首次挂载闪 default 再切到 localStorage 值）。
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 
 const TENANT_STORAGE_KEY = "saas.selected.tenant";
 const APP_STORAGE_KEY = "saas.selected.app";
@@ -35,6 +28,8 @@ const DEFAULT_APP_NAME = "建筑工程实验室管理系统";
 export interface Selection {
   id: string;
   name: string;
+  /** 业务标识（租户=tenantKey）；旧 localStorage 条目可能缺省，消费侧须兜底 */
+  key?: string;
 }
 
 export interface SelectionContextValue {
@@ -46,25 +41,26 @@ export interface SelectionContextValue {
 
 const SelectionContext = createContext<SelectionContextValue | null>(null);
 
-function loadJSON<T>(raw: string | null, fallback: T): T {
-  if (!raw) return fallback;
+// 同步读 localStorage；SSR 时无 window 走 default
+function readSelection(key: string, fallback: Selection): Selection {
+  if (typeof window === "undefined") return fallback;
   try {
-    return JSON.parse(raw) as T;
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as Selection) : fallback;
   } catch {
     return fallback;
   }
 }
 
 export function SelectionProvider({ children }: { children: ReactNode }) {
-  // 同步从 localStorage hydrate，避免首屏渲染用默认值，刷新后默认选中被覆盖
   const [selectedTenant, setSelectedTenantState] = useState<Selection>(() =>
-    loadJSON<Selection>(localStorage.getItem(TENANT_STORAGE_KEY), {
+    readSelection(TENANT_STORAGE_KEY, {
       id: DEFAULT_TENANT_ID,
       name: DEFAULT_TENANT_NAME,
     }),
   );
   const [selectedApp, setSelectedAppState] = useState<Selection>(() =>
-    loadJSON<Selection>(localStorage.getItem(APP_STORAGE_KEY), {
+    readSelection(APP_STORAGE_KEY, {
       id: DEFAULT_APP_ID,
       name: DEFAULT_APP_NAME,
     }),
@@ -72,12 +68,16 @@ export function SelectionProvider({ children }: { children: ReactNode }) {
 
   const setSelectedTenant = useCallback((s: Selection) => {
     setSelectedTenantState(s);
-    localStorage.setItem(TENANT_STORAGE_KEY, JSON.stringify(s));
+    if (typeof window !== "undefined") {
+      localStorage.setItem(TENANT_STORAGE_KEY, JSON.stringify(s));
+    }
   }, []);
 
   const setSelectedApp = useCallback((s: Selection) => {
     setSelectedAppState(s);
-    localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(s));
+    if (typeof window !== "undefined") {
+      localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(s));
+    }
   }, []);
 
   const value = useMemo<SelectionContextValue>(

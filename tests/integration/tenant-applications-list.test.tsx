@@ -72,7 +72,8 @@ describe("M00.F05 租户应用", () => {
     renderPage();
     const open = await screen.findByRole("button", { name: "订阅应用" });
     fireEvent.click(open);
-    const clientInput = await screen.findByLabelText(/Client ID/);
+    // 镜像 nextjs 第三批：界面去英文——字段标签 Client ID → 客户端 ID
+    const clientInput = await screen.findByLabelText(/客户端 ID/);
     fireEvent.change(clientInput, { target: { value: "erp" } });
     fireEvent.click(screen.getByRole("button", { name: "创建" }));
     // 真 POST 落库 + refetch：erp 订阅行出现（appName 解析自 adminClients）
@@ -84,4 +85,34 @@ describe("M00.F05 租户应用", () => {
       { timeout: 20_000 },
     );
   }, 30_000);
+
+  // —— 以下镜像 nextjs tests/integration/tenant-applications-list.test.tsx（批14/第三批）——
+
+  // 2026-11-04 人工测试反馈（第二批）：卡片标题与侧边栏菜单同源——租户应用列表
+  it("卡片标题为 租户应用列表，不再叫 应用订阅列表", async () => {
+    renderPage();
+    await screen.findAllByTestId("tenant-app-row");
+    expect(screen.getByText(/租户应用列表 \(\d+\)/)).toBeTruthy();
+    expect(screen.queryByText("应用订阅列表")).toBeNull();
+  });
+
+  // 2026-11-04 人工测试反馈：客户端 ID 在前且定宽，应用名称吃剩余；第三批：Client ID → 客户端 ID
+  it("表头列序 客户端ID→应用名称→状态→到期时间→操作，且三列定宽", async () => {
+    renderPage();
+    await screen.findAllByTestId("tenant-app-row");
+    const headers = screen.getAllByRole("columnheader");
+    expect(headers.map((h) => h.textContent)).toEqual([
+      "客户端 ID",
+      "应用名称",
+      "状态",
+      "到期时间",
+      "操作",
+    ]);
+    expect(screen.queryByText("Client ID")).toBeNull();
+    const [clientIdTh, appTh, statusTh, expireTh] = headers;
+    expect(clientIdTh!.className).toMatch(/w-\d+/);
+    expect(statusTh!.className).toMatch(/w-\d+/);
+    expect(expireTh!.className).toMatch(/w-\d+/);
+    expect(appTh!.className).not.toMatch(/w-\d+/); // 应用名称不定宽，吃剩余
+  });
 });

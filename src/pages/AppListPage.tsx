@@ -36,6 +36,17 @@ import { CrudDialog, type FieldDef } from "@/components/app/crud-dialog";
 import { toApiError } from "@/api/http-client";
 import { toast } from "sonner";
 
+/** 展示行：契约 OAuthClient（status 为数字 smallint，家族约定 1=启用 / 0=停用）。
+ * 批 23：icon/sortOrder/isFirstParty 幻影字段已从接口面剔除（契约/DB/逻辑三处全无）。 */
+interface AppRow {
+  id: string;
+  clientId: string;
+  clientName: string;
+  description?: string;
+  scopes?: string[] | string;
+  status: number;
+}
+
 const FIELDS: FieldDef[] = [
   {
     name: "clientName",
@@ -43,16 +54,7 @@ const FIELDS: FieldDef[] = [
     required: true,
     placeholder: "建筑工程实验室管理系统",
   },
-  { name: "clientId", label: "Client ID", required: true, placeholder: "lab-management" },
-  { name: "icon", label: "图标（lucide 名称）", placeholder: "FlaskConical" },
-  { name: "sortOrder", label: "排序", type: "number", defaultValue: 0 },
-  {
-    name: "isFirstParty",
-    label: "一方应用",
-    type: "checkbox",
-    defaultValue: true,
-    hint: "一方应用对租户可见",
-  },
+  { name: "clientId", label: "客户端 ID", required: true, placeholder: "lab-management" },
   {
     name: "status",
     label: "状态",
@@ -64,24 +66,10 @@ const FIELDS: FieldDef[] = [
       { value: "0", label: "停用" },
     ],
   },
-  { name: "scopesText", label: "Scopes（逗号分隔）", placeholder: "lab.read, lab.write" },
+  { name: "scopesText", label: "授权范围（逗号分隔）", placeholder: "lab.read, lab.write" },
 ];
 
 const EDIT_FIELDS = FIELDS.filter((f) => f.name !== "clientId");
-
-/** 展示行：契约 OAuthClient（status 为数字 smallint，家族约定 1=启用 / 0=停用）。
- * icon/sortOrder/isFirstParty 是 fixture/后端行上的扩展列（非旧 App 形状遗留）。 */
-interface AppRow {
-  id: string;
-  clientId: string;
-  clientName: string;
-  description?: string;
-  icon?: string;
-  scopes?: string[] | string;
-  isFirstParty?: boolean;
-  sortOrder?: number;
-  status: number;
-}
 
 // status 家族约定：契约/后端/fixture 全是 smallint 数字（1=启用 / 0=停用；
 // contract-test I49 锁 0/1 往返）
@@ -91,19 +79,12 @@ const rowName = (a: AppRow) => a.clientName;
 const rowScopes = (a: AppRow): string[] =>
   Array.isArray(a.scopes) ? a.scopes : a.scopes ? String(a.scopes).split(",").filter(Boolean) : [];
 
-/** 契约请求 + 行扩展列（icon/sortOrder/isFirstParty/status——msw PATCH Object.assign
- * 持久化；POST 创建时 msw 只落契约字段、真后端 DTO 忽略未知字段）。显式交叉类型
- * 替代 as unknown as 双投：扩展列对 tsc 可见，不隐身。 */
+/** 契约请求（status 数字入 DTO——真后端契约含 status）。显式交叉类型替代
+ * as unknown as 双投：status 对 tsc 可见，不隐身。 */
 type ClientCreateInput = CreateOAuthClientRequest & {
-  icon?: string;
-  sortOrder?: number;
-  isFirstParty?: boolean;
   status?: number;
 };
 type ClientUpdateInput = UpdateOAuthClientRequest & {
-  icon?: string;
-  sortOrder?: number;
-  isFirstParty?: boolean;
   status?: number;
 };
 
@@ -123,10 +104,6 @@ function toClientInput(values: Record<string, any>): ClientCreateInput {
           .join(",")
       : "",
     status: Number(values.status ?? 1),
-    // 行扩展列：msw PATCH Object.assign 持久化；POST 创建时 msw/真后端忽略
-    icon: values.icon ? String(values.icon) : undefined,
-    sortOrder: Number(values.sortOrder ?? 0),
-    isFirstParty: Boolean(values.isFirstParty),
   };
 }
 
@@ -185,7 +162,7 @@ export function AppListPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="应用管理"
+        title="应用维护"
         description="平台级业务应用（同时承载 OAuth client）。每个应用有菜单树，租户通过订阅获得应用，再在租户内部分发菜单给角色。"
         actions={
           <Button onClick={() => setCreateOpen(true)} data-fn="M04.F01.I02">
@@ -206,7 +183,7 @@ export function AppListPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Code / ClientID</TableHead>
+                  <TableHead>代码</TableHead>
                   <TableHead>名称</TableHead>
                   <TableHead>状态</TableHead>
                   <TableHead className="text-right">操作</TableHead>
@@ -291,9 +268,6 @@ export function AppListPage() {
           editTarget
             ? {
                 clientName: rowName(editTarget),
-                icon: editTarget.icon,
-                sortOrder: editTarget.sortOrder,
-                isFirstParty: editTarget.isFirstParty,
                 status: String(editTarget.status ?? 1),
                 scopesText: rowScopes(editTarget).join(", "),
               }
@@ -306,10 +280,7 @@ export function AppListPage() {
             appId: editTarget.clientId,
             data: {
               clientName: values.clientName as string,
-              icon: (values.icon as string) || undefined,
-              sortOrder: Number(values.sortOrder ?? 0),
               status: Number(values.status ?? 1),
-              isFirstParty: Boolean(values.isFirstParty),
               scopes: values.scopesText
                 ? String(values.scopesText)
                     .split(",")

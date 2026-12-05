@@ -5,9 +5,10 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import axios from "axios";
 import { TenantProvider, SelectionProvider } from "../state-helpers";
 import { TenantListPage } from "../../src/pages/TenantListPage";
-import { installRealChain, SEED } from "../helpers/real-chain";
+import { installRealChain, SEED, testToken } from "../helpers/real-chain";
 
 function renderWithProviders() {
   const qc = new QueryClient();
@@ -84,5 +85,93 @@ describe("M00.F01 租户列表（平台）", () => {
     const rows = screen.getAllByTestId("tenant-row");
     const globexRow = rows.find((r) => r.textContent?.includes(SEED.tenants[1].tenantKey))!;
     expect(globexRow.getAttribute("data-selected")).toBe("true");
+  });
+
+  // —— 以下镜像 nextjs tests/integration/tenant-list.test.tsx（批24/第二批/第三批文案）——
+
+  // 批 24 simplify：StatusBadge 默认文案已收敛 启用/停用。
+  // 计数锚 live API 真值（不用 SEED 硬钉——nextjs admin/tenants 的 statusFromSmallint
+  // 映射 2→suspended 与 seed 的 3=suspended 错位，initech 被 API 报成 active，
+  // nextjs 侧疑点已报人裁；徽章文案收敛与计数解耦）。
+  it("租户列表状态徽章显示 启用/停用，不再显示 活跃/暂停/已暂停", async () => {
+    renderWithProviders();
+    await screen.findAllByTestId("tenant-row");
+    const res = await axios.get<{ items: Array<{ status: string }> }>("/api/v1/admin/tenants", {
+      headers: { Authorization: `Bearer ${testToken()}` },
+    });
+    const activeCount = res.data.items.filter((t) => t.status === "active").length;
+    expect(screen.getAllByText("启用")).toHaveLength(activeCount);
+    expect(screen.queryByText("活跃")).toBeNull();
+    expect(screen.queryByText("暂停")).toBeNull();
+    expect(screen.queryByText("已暂停")).toBeNull();
+  });
+
+  // 2026-11-04 人工测试反馈②：编辑租户 Code 不可编辑（tenantKey 是身份字段）
+  it("编辑租户弹窗 Code 输入禁用、名称可编辑", async () => {
+    renderWithProviders();
+    await screen.findAllByTestId("tenant-row");
+    const editBtn = screen
+      .getAllByRole("button")
+      .find((b) => b.getAttribute("data-fn") === "M00.F01.I04");
+    expect(editBtn).toBeTruthy();
+    fireEvent.click(editBtn!);
+    const code = await screen.findByTestId("crud-field-tenantKey");
+    expect(code).toBeDisabled();
+    const name = screen.getByTestId("crud-field-name");
+    expect(name).not.toBeDisabled();
+  });
+
+  // 2026-11-04 人工测试反馈③：已选中展示 tenantKey（ACME Corp(acme)），不是 UUID 前缀
+  it("点行选中后头部展示 ACME Corp(acme)（tenantKey 而非 UUID 前缀）", async () => {
+    renderWithProviders();
+    const rows = await screen.findAllByTestId("tenant-row");
+    // API 列表顺序无契约保证——按 tenantKey 寻址 acme 行，不钉 rows[0]
+    const acmeRow = rows.find((r) => r.textContent?.includes("acme"))!;
+    expect(acmeRow).toBeTruthy();
+    fireEvent.click(acmeRow);
+    expect(await screen.findByText("(acme)")).toBeTruthy();
+    expect(screen.queryByText(/\(00000000\)/)).toBeNull();
+  });
+
+  // 2026-11-04 人工测试反馈：表头 Code→代码；代码/状态定宽，名称吃剩余
+  it("表头为 代码/名称/状态/操作，代码与状态定宽、名称不定宽", async () => {
+    renderWithProviders();
+    await screen.findAllByTestId("tenant-row");
+    const headers = screen.getAllByRole("columnheader");
+    expect(headers.map((h) => h.textContent)).toEqual(["", "代码", "名称", "状态", "操作"]);
+    const [, codeTh, nameTh, statusTh] = headers;
+    expect(codeTh!.className).toMatch(/w-\d+/);
+    expect(statusTh!.className).toMatch(/w-\d+/);
+    expect(nameTh!.className).not.toMatch(/w-\d+/); // 名称不定宽，吃剩余
+  });
+
+  // 2026-11-04 人工测试反馈（第二批）：页标题与侧边栏菜单同源——租户维护
+  it("页标题显示 租户维护，不再叫 租户管理", async () => {
+    renderWithProviders();
+    await screen.findAllByTestId("tenant-row");
+    expect(screen.getByText("租户维护")).toBeTruthy();
+    expect(screen.queryByText("租户管理")).toBeNull();
+  });
+
+  // 2026-11-04 第三批：界面去英文——字段标签 Code → 代码
+  it("新建租户弹窗字段标签显示 代码，不显示 Code", async () => {
+    renderWithProviders();
+    await screen.findAllByTestId("tenant-row");
+    fireEvent.click(screen.getByText("新建租户"));
+    const dlg = await screen.findByRole("dialog");
+    expect(dlg.textContent).toContain("代码");
+    expect(dlg.textContent).not.toContain("Code");
+  });
+
+  // 2026-11-04 第二批：旧 localStorage 条目缺 key 时已选中描述也从列表解析
+  it("已选中描述缺 key 时从租户列表解析 tenantKey 显示 (acme)", async () => {
+    localStorage.setItem(
+      "saas.selected.tenant",
+      JSON.stringify({ id: SEED.tenants[0].id, name: SEED.tenants[0].name }),
+    );
+    renderWithProviders();
+    await screen.findAllByTestId("tenant-row");
+    expect(await screen.findByText("(acme)")).toBeTruthy();
+    expect(screen.queryByText(/\(00000000\)/)).toBeNull();
   });
 });

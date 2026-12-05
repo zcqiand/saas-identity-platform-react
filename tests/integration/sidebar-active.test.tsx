@@ -105,30 +105,29 @@ describe("sidebar 选中态唯一性回归", () => {
   });
 });
 
-// 面包屑 label map 防回潮（2026-09-21 终审 I-1/M-a）：路由段已从 users/applications
-// 改齐为 members/clients，SUB_PATH_LABEL 按段字面建键——键名漂移就会把裸段字面
-// （members/clients）直接渲染进面包屑。这里的断言锁住「段 → 中文 label」映射。
+// 面包屑 label map 防回潮（2026-09-21 终审 I-1/M-a；2026-12-05 批改齐 nextjs 批14
+// 第二批语义：标签与侧边栏菜单同源 PATH_SEGMENT_LABELS、不含租户名、裸段不渲染）。
+// 断言锁住「段 → 中文 label」映射，键名漂移就会把裸段字面直接渲染进面包屑。
 describe("面包屑 label map 防回潮", () => {
-  it("/tenants/{tenantId}/members 面包屑含「用户」，不含裸 members 段", () => {
+  it("/tenants/{tenantId}/members 面包屑含「租户成员」，不含裸 members 段", () => {
     renderApp(`/tenants/${SEED.tenants[0].id}/members`);
     const nav = screen.getByRole("navigation", { name: "breadcrumb" });
-    expect(nav.textContent).toContain("用户");
+    expect(nav.textContent).toContain("租户成员");
     expect(nav.textContent).not.toContain("members");
   });
 
-  it("/tenants/{tenantId}/applications 面包屑含「应用」，不含裸 applications 段", () => {
+  it("/tenants/{tenantId}/applications 面包屑含「租户应用」，不含裸 applications 段", () => {
     renderApp(`/tenants/${SEED.tenants[0].id}/applications`);
     const nav = screen.getByRole("navigation", { name: "breadcrumb" });
-    expect(nav.textContent).toContain("应用");
+    expect(nav.textContent).toContain("租户应用");
     expect(nav.textContent).not.toContain("applications");
   });
 
-  it("/admin/clients/{clientId}/menus 面包屑翻齐 admin/clients/menus 三段", () => {
+  it("/admin/clients/{clientId}/menus 含「菜单管理」，clientId 参数段不渲染", () => {
     renderApp("/admin/clients/lab-management/menus");
     const nav = screen.getByRole("navigation", { name: "breadcrumb" });
-    expect(nav.textContent).toContain("平台管理");
-    expect(nav.textContent).toContain("应用");
-    expect(nav.textContent).toContain("菜单");
+    expect(nav.textContent).toContain("菜单管理");
+    expect(nav.textContent).not.toContain("lab-management");
   });
 });
 

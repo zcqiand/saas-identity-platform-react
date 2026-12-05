@@ -32,7 +32,7 @@ import { toApiError } from "@/api/http-client";
 import { toast } from "sonner";
 
 const FIELDS: FieldDef[] = [
-  { name: "roleCode", label: "Code", required: true, placeholder: "admin" },
+  { name: "roleCode", label: "代码", required: true, placeholder: "admin" },
   { name: "roleName", label: "名称", required: true, placeholder: "管理员" },
 ];
 
@@ -88,7 +88,7 @@ export function RoleListPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="角色权限"
+        title="租户角色"
         description={`${tenantLabel} 的角色矩阵`}
         actions={
           <Button onClick={() => setCreateOpen(true)} data-fn="M00.F03.I02">
@@ -107,7 +107,7 @@ export function RoleListPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Code</TableHead>
+                  <TableHead>代码</TableHead>
                   <TableHead>名称</TableHead>
                   <TableHead className="text-right">操作</TableHead>
                 </TableRow>

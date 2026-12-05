@@ -3,7 +3,7 @@
 // Phase 2 真化：直连真 nextjs :5101，断言锚 saas-shared seeds/sys_menu.json
 // （lab-management 27 项 / erp 7 项 / crm 7 项，按 parentId 构树）。
 import { describe, it, expect, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TenantProvider, SelectionProvider } from "../state-helpers";
@@ -127,5 +127,53 @@ describe("M08.F01 菜单树", () => {
     const rows = await screen.findAllByTestId("menu-row");
     const nested = rows.filter((r) => Number(r.getAttribute("data-depth")) > 0);
     expect(nested.length).toBeGreaterThan(0);
+  });
+
+  // —— 以下镜像 nextjs tests/integration/app-menus-page.test.tsx（批22/24）——
+
+  // 批 22：契约 directory/menu/button → 分组/页面/操作（列文案去英文+去括注）。
+  // 锚种子：lab-management 根行 sortOrder 1/2 = 仪表盘(menu)、资源管理(directory)
+  it("菜单树类型列显示 分组/页面/操作", async () => {
+    renderWithProviders();
+    const rows = await screen.findAllByTestId("menu-row");
+    expect(rows.length).toBe(menusByAppCode("lab-management").length);
+    const typeCell = (row: HTMLElement) => row.querySelectorAll("td")[1]!.textContent!.trim();
+    const rowByTitle = (title: string) => rows.find((r) => r.textContent?.includes(title))!;
+    expect(typeCell(rowByTitle("仪表盘"))).toBe("页面");
+    expect(typeCell(rowByTitle("资源管理"))).toBe("分组");
+    // 种子无 button 型菜单行 → 全列不出现英文与括注旧文案
+    const allTypes = rows.map((r) => typeCell(r)).join("|");
+    expect(allTypes).not.toMatch(/directory|menu|button/);
+    expect(allTypes).not.toContain("目录");
+    expect(allTypes).not.toContain("按钮（操作）");
+  });
+
+  // 批 22/24：父菜单下拉树形文案（全角空格缩进 + └─ 引导）+ 顶级占位
+  it("父菜单下拉树形文案：顶级平文名，子级全角缩进 + └─ 引导", async () => {
+    const { treeOptionLabel } = await import("../../src/components/app/tree-table");
+    expect(treeOptionLabel({ depth: 0, title: "分组甲", id: "m1" })).toBe("分组甲");
+    expect(treeOptionLabel({ depth: 1, title: "页面乙", id: "m2" })).toBe("　└─ 页面乙");
+    expect(treeOptionLabel({ depth: 2, title: "操作丙", id: "m3" })).toBe("　　└─ 操作丙");
+    const { parentMenuOptions } = await import("../../src/components/app/tree-table");
+    const opts = parentMenuOptions(
+      [
+        { id: "m1", depth: 0, title: "分组甲" },
+        { id: "m2", depth: 1, title: "页面乙" },
+      ],
+      "m2",
+    );
+    expect(opts[0]).toEqual({ value: "", label: "（无，顶级）" });
+    expect(opts.map((o: { label: string }) => o.label)).not.toContain("　└─ 页面乙"); // excludeId 过滤自身
+  });
+
+  // 新建菜单弹窗：父菜单下拉是 Radix Select 触发按钮（不是 input）——同 nextjs 形状
+  it("新建菜单弹窗父菜单下拉为按钮触发（crud-field-parentId）", async () => {
+    renderWithProviders();
+    await screen.findAllByTestId("menu-row");
+    fireEvent.click(screen.getByRole("button", { name: "新建菜单" }));
+    const dlg = await screen.findByRole("dialog");
+    const parentIdTrigger = dlg.querySelector('[data-testid="crud-field-parentId"]');
+    expect(parentIdTrigger).toBeTruthy();
+    expect(parentIdTrigger!.tagName).toBe("BUTTON");
   });
 });

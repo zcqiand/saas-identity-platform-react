@@ -55,4 +55,40 @@ describe("M02.F01 角色权限（tenant-scoped）", () => {
       .querySelector('a[href*="' + acmeRoleIdByCode("admin") + '"]');
     expect(grantLink).toBeTruthy();
   });
+
+  // 镜像 nextjs 批（2026-11-04 人工测试反馈第二批）：页标题与侧边栏菜单同源
+  it("页标题显示 租户角色，不再叫 角色权限", async () => {
+    const qc = new QueryClient();
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={[`/tenants/${SEED.tenants[0].id}/roles`]}>
+          <Routes>
+            <Route path="/tenants/:tenantId/roles" element={<RoleListPage />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("租户角色")).toBeTruthy();
+    expect(screen.queryByText("角色权限")).toBeNull();
+  });
+
+  // 镜像 nextjs 批（2026-11-04 第三批）：界面去英文——表头 Code → 代码
+  it("角色表表头显示 代码，不显示 Code", async () => {
+    const qc = new QueryClient();
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={[`/tenants/${SEED.tenants[0].id}/roles`]}>
+          <Routes>
+            <Route path="/tenants/:tenantId/roles" element={<RoleListPage />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await screen.findByText("租户角色");
+    // 页头先出、表格后到（TenantProvider 异步取数）——先等行渲染再查表头
+    await screen.findAllByTestId("role-row");
+    const headers = screen.getAllByRole("columnheader").map((h) => h.textContent);
+    expect(headers).toContain("代码");
+    expect(screen.queryByText("Code")).toBeNull();
+  });
 });

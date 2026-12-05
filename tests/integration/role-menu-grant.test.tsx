@@ -19,7 +19,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import axios from "axios";
-import { TenantProvider } from "../state-helpers";
+import { TenantProvider, SelectionProvider } from "../state-helpers";
 import { RoleMenuGrantPage } from "../../src/pages/RoleMenuGrantPage";
 import {
   installRealChain,
@@ -109,11 +109,16 @@ function renderGrant() {
   const utils = render(
     <QueryClientProvider client={qc}>
       <TenantProvider>
-        <MemoryRouter initialEntries={[`/tenants/${TENANT_ID}/roles/${roleId}/menus`]}>
-          <Routes>
-            <Route path="/tenants/:tenantId/roles/:roleId/menus" element={<RoleMenuGrantPage />} />
-          </Routes>
-        </MemoryRouter>
+        <SelectionProvider>
+          <MemoryRouter initialEntries={[`/tenants/${TENANT_ID}/roles/${roleId}/menus`]}>
+            <Routes>
+              <Route
+                path="/tenants/:tenantId/roles/:roleId/menus"
+                element={<RoleMenuGrantPage />}
+              />
+            </Routes>
+          </MemoryRouter>
+        </SelectionProvider>
       </TenantProvider>
     </QueryClientProvider>,
   );
@@ -126,11 +131,85 @@ const saveBtn = () =>
     .find((b) => b.getAttribute("data-fn") === "M00.F04.I03") as HTMLElement;
 
 describe("M09.F02 角色菜单授权", () => {
-  it("渲染多 app 分组菜单行，保存按钮挂 data-fn=M00.F04.I03", async () => {
+  // 镜像 nextjs 批 14：描述 = 角色 角色名（代码）；不出 UUID 前缀，不渲染租户段
+  it("页头描述显示 角色名（roleCode），不出 roleId 与租户段", async () => {
+    renderGrant();
+    await screen.findByText("角色菜单授权");
+    // 角色详情是异步取数——先等角色名渲染，再断言代码与无 roleId
+    expect(await screen.findByText("P2 授权页临时角色")).toBeTruthy();
+    expect(screen.getByText(/（TEST-/)).toBeTruthy();
+    expect(screen.queryByText(new RegExp(testRoleId.slice(0, 8)))).toBeNull();
+  }, 30_000);
+
+  // 镜像 nextjs 批 19/20：页内应用下拉移除、摘要卡片删除；只显示当前应用（默认
+  // lab-management）的菜单
+  it("只显示当前应用的菜单，无授权摘要卡片", async () => {
+    renderGrant();
+    expect(screen.queryByTestId("role-grant-app-select")).toBeNull();
+    const rows = await screen.findAllByTestId("menu-grant-row");
+    expect(rows).toHaveLength(menusByAppCode("lab-management").length);
+    expect(screen.queryByText("当前授权摘要")).toBeNull();
+  }, 30_000);
+
+  // 镜像 nextjs 批 15：菜单树形显示——父在前、子缩进（data-depth）
+  it("菜单按树形渲染：顶级 depth 0，子菜单 depth 1 且排其父之后", async () => {
     renderGrant();
     const rows = await screen.findAllByTestId("menu-grant-row");
-    expect(rows.length).toBe(SEED.menus.length);
-    expect(saveBtn().getAttribute("data-fn")).toBe("M00.F04.I03");
+    expect(rows[0]!.getAttribute("data-depth")).toBe("0");
+    const childIdx = rows.findIndex((r) => r.getAttribute("data-depth") === "1");
+    expect(childIdx).toBeGreaterThan(0);
+    // 子行必在某个 depth-0 行之后（其父行先渲染）
+    let parentIdx = -1;
+    for (let i = 0; i < childIdx; i++) {
+      if (rows[i]!.getAttribute("data-depth") === "0") parentIdx = i;
+    }
+    expect(parentIdx).toBeGreaterThan(-1);
+    expect(parentIdx).toBeLessThan(childIdx);
+  }, 30_000);
+
+  // 镜像 nextjs 批 20：头部应用切换器选中项即数据源——localStorage 预置 erp
+  it("跟随头部应用切换器：选中 ERP 时显示 ERP 菜单", async () => {
+    localStorage.setItem(
+      "saas.selected.app",
+      JSON.stringify({ id: "erp", name: "企业资源计划系统" }),
+    );
+    try {
+      renderGrant();
+      const rows = await screen.findAllByTestId("menu-grant-row");
+      expect(rows).toHaveLength(menusByAppCode("erp").length);
+      // erp 菜单不得混入 lab-management 的行（种子 lab 独有菜单抽锚）
+      const labOnly = menusByAppCode("lab-management").find(
+        (m) => !menusByAppCode("erp").some((e) => e.id === m.id),
+      )!;
+      expect(screen.queryByText(labOnly.title)).toBeNull();
+    } finally {
+      localStorage.clear();
+    }
+  }, 30_000);
+
+  // 已授权勾选保持：checkbox 状态反映真授权集。种子 acme admin 授权 = lab 全部
+  // 28 项、erp 0 项——「勾选+不勾」同屏在 lab 页面天然不存在，故本用例对 TEST-
+  // 角色第二次 PUT 只授 1 项（仍只写 TEST- 行），再断言勾选/不勾各一。
+  it("已授权菜单 checkbox 勾选，未授权菜单不勾", async () => {
+    const labMenus = menusByAppCode("lab-management");
+    const onlyGranted = labMenus[0]!;
+    await axios.put(
+      `/api/v1/tenants/${TENANT_ID}/roles/${testRoleId}/menus`,
+      { menuIds: [onlyGranted.id] },
+      { headers: authHeaders(), params: { clientId: "" } },
+    );
+    renderGrant();
+    const rows = await screen.findAllByTestId("menu-grant-row");
+    const checkedRow = rows.find((r) => r.getAttribute("data-menu-id") === onlyGranted.id);
+    const uncheckedRow = rows.find((r) => r.getAttribute("data-menu-id") === labMenus[1]!.id);
+    expect(checkedRow).toBeTruthy();
+    expect(uncheckedRow).toBeTruthy();
+    expect((checkedRow!.querySelector('input[type="checkbox"]') as HTMLInputElement).checked).toBe(
+      true,
+    );
+    expect(
+      (uncheckedRow!.querySelector('input[type="checkbox"]') as HTMLInputElement).checked,
+    ).toBe(false);
   }, 30_000);
 
   it("清空按钮挂 data-fn=M00.F04.I04", async () => {
@@ -163,28 +242,21 @@ describe("M09.F02 角色菜单授权", () => {
   }, 30_000);
 
   it("勾选未授权菜单后保存：真 PUT 落库（读回验证，TEST- 行承载）", async () => {
-    const { grantPath } = renderGrant();
-    // 目标：erp 下一个不在预灌授权集里的菜单
+    // 目标：erp 下一个不在预灌授权集里的菜单——头部切换器选中 erp 后行即 erp 菜单
     const grant = seedGrant();
     const target = menusByAppCode("erp").find((m) => !grant.includes(m.id));
     expect(target).toBeTruthy();
-    await screen.findAllByTestId("menu-grant-row");
+    localStorage.setItem(
+      "saas.selected.app",
+      JSON.stringify({ id: "erp", name: "企业资源计划系统" }),
+    );
+    const { grantPath } = renderGrant();
+    const rows = await screen.findAllByTestId("menu-grant-row");
     await waitFor(() => {
       expect(saveBtn().textContent).toBe(`保存 (${grant.length})`);
     });
-    // 点目标行的 checkbox。行内按 title 定位不行——种子三个 app 各有一个
-    // 同名「仪表盘」（title+path 全同），getAllByTestId 会命中 lab-management
-    // 那行（已授权，点击反而 -1）。先把 DOM 走到目标 app 的 Card 内再找行，
-    // Card 内 title 唯一。
-    const erpTitle = await screen.findByText("(erp)");
-    let card: HTMLElement | null = erpTitle;
-    while (card && !card.querySelector('[data-testid="menu-grant-row"]')) {
-      card = card.parentElement;
-    }
-    expect(card).toBeTruthy();
-    const row = [...card!.querySelectorAll('[data-testid="menu-grant-row"]')].find((r) =>
-      r.textContent?.includes(target!.title),
-    )!;
+    const row = rows.find((r) => r.getAttribute("data-menu-id") === target!.id)!;
+    expect(row).toBeTruthy();
     fireEvent.click(row.querySelector('input[type="checkbox"]')!);
     await waitFor(() => {
       expect(saveBtn().textContent).toBe(`保存 (${grant.length + 1})`);
@@ -202,5 +274,6 @@ describe("M09.F02 角色菜单授权", () => {
       },
       { timeout: 45_000 },
     );
+    localStorage.clear();
   }, 60_000);
 });

@@ -33,9 +33,11 @@ export interface FieldDef {
   required?: boolean;
   hint?: string;
   placeholder?: string;
-  type?: "text" | "number" | "textarea" | "select" | "checkbox";
+  type?: "text" | "number" | "textarea" | "select" | "checkbox" | "password";
   options?: Array<{ value: string; label: string }>;
   defaultValue?: FieldValue;
+  /** 禁用控件（如编辑态身份字段 tenantKey/code 不可改） */
+  disabled?: boolean;
 }
 
 export interface CrudDialogProps {
@@ -69,16 +71,22 @@ function defaultRenderField(
     return (
       <Textarea
         id={id}
+        data-testid={id}
         value={String(value ?? "")}
         onChange={(e) => onChange(e.target.value)}
         placeholder={field.placeholder}
+        disabled={field.disabled}
       />
     );
   }
   if (type === "select" && field.options) {
     return (
-      <Select value={String(value ?? "")} onValueChange={(v) => onChange(v)}>
-        <SelectTrigger id={id}>
+      <Select
+        value={String(value ?? "")}
+        onValueChange={(v) => onChange(v)}
+        disabled={field.disabled}
+      >
+        <SelectTrigger id={id} data-testid={id}>
           <SelectValue placeholder={field.placeholder ?? "请选择"} />
         </SelectTrigger>
         <SelectContent>
@@ -103,10 +111,12 @@ function defaultRenderField(
   return (
     <Input
       id={id}
+      data-testid={id}
       type={type}
       value={String(value ?? "")}
       onChange={(e) => onChange(type === "number" ? Number(e.target.value) : e.target.value)}
       placeholder={field.placeholder}
+      disabled={field.disabled}
     />
   );
 }
