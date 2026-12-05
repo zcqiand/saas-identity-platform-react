@@ -6,14 +6,15 @@
 
 import { useLocation, Outlet, Link, useNavigate } from "react-router-dom";
 import { Suspense, useMemo } from "react";
-import { LogOut, ChevronRight, Home } from "lucide-react";
+import { ChevronRight, Home } from "lucide-react";
 import type { ReactNode } from "react";
 import { SidebarNav } from "./sidebar-nav";
 import { buildNavItems } from "./nav-items";
 import { TenantSwitcher } from "@/components/tenant-switcher";
+import { AppSwitcher } from "@/components/app-switcher";
+import { UserMenu } from "@/components/user-menu";
 import { BackendBadge } from "./backend-badge";
 import { Separator } from "@/components/ui/separator";
-import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { PageLoading } from "./page-loading";
 import { useQuery } from "@tanstack/react-query";
@@ -104,20 +105,9 @@ export function AppShell() {
     navigate("/login");
   }
 
-  // 登出按钮（用户裁定 2026-09-11：移到右上角，切换租户旁）
-  const logoutButton = (
-    <Button
-      variant="ghost"
-      size="sm"
-      onClick={onLogout}
-      className="gap-2 text-slate-600 hover:text-slate-900"
-      data-testid="logout-btn"
-      data-fn="M01.F04.I06"
-    >
-      <LogOut className="h-4 w-4" />
-      登出
-    </Button>
-  );
+  // 2026-11-04 人工测试反馈（2026-12-05 批落地）：独立登出按钮退役，登出收进
+  // UserMenu 下拉（镜像 nextjs 批20-23 同款顶栏）；whoami 徽标为 react 仓本地
+  // 保留件（nextjs 无此件，sidebar-active.test 真链路钉面 + M01.F01.I01 接线，裁定在册）。
 
   const footerExtras = <BackendBadge />;
 
@@ -163,8 +153,13 @@ export function AppShell() {
                 {whoami.email ?? whoami.id}
               </span>
             )}
-            {currentTenantId && <TenantSwitcher />}
-            {logoutButton}
+            {currentTenantId && (
+              <>
+                <TenantSwitcher />
+                <AppSwitcher />
+              </>
+            )}
+            <UserMenu onLogout={onLogout} />
           </div>
         </header>
         <Separator />
