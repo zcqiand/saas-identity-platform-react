@@ -6,6 +6,7 @@ import { TenantListPage } from "./pages/TenantListPage";
 import { UserListPage } from "./pages/UserListPage";
 import { RoleListPage } from "./pages/RoleListPage";
 import { AppListPage } from "./pages/AppListPage";
+import { AdminUsersListPage } from "./pages/AdminUsersListPage";
 import { MenuTreePage } from "./pages/MenuTreePage";
 import { RoleMenuGrantPage } from "./pages/RoleMenuGrantPage";
 import { TenantApplicationsListPage } from "./pages/TenantApplicationsListPage";
@@ -37,6 +38,8 @@ export default function App() {
         <Route path="/tenants/:tenantId/roles" element={<RoleListPage />} />
         <Route path="/tenants/:tenantId/roles/:roleId/menus" element={<RoleMenuGrantPage />} />
         <Route path="/tenants/:tenantId/applications" element={<TenantApplicationsListPage />} />
+        {/* M01.F05 平台用户管理（REQ-2026-038 §4）：/admin/users 只读列表 */}
+        <Route path="/admin/users" element={<AdminUsersListPage />} />
         <Route path="/admin/clients" element={<AppListPage />} />
         <Route path="/admin/clients/:clientId/menus" element={<MenuTreePage />} />
         <Route path="*" element={<Navigate to="/tenants" replace />} />

@@ -1,26 +1,14 @@
 {
-  "schema": 2,
-  "project": "saas-identity-platform-react",
-  "current_task": "5.73② 终审 B1 修复：prettier 归位（c446529）；批尾 unit gate r3 EXIT=0",
-  "last_session_at": "2026-09-21",
-  "last_session_summary": "r2 红系控制器误杀 gate 自拉 5101（自伤），5.87 纪律时序重排后净窗过",
+  "current_task": "邀请链退役回放收官（2026-12-03，commit 3887f80）",
   "done": [
-    "盘点：34/51 已上线 + 14 开发中 + 3 规划，与 vue 完全对齐",
-    "gate.py -p saas-identity-platform-react → 全绿（2026-09-10 21:10 gate --all 确认）",
-    "Task 6 收口：定向 full gate 两轮 exit 0（证据 .superpowers/sdd/2026-09-18-family-leftovers-remediation/close-r2/r3-saas-react.log）",
-    "--tier unit demo：exit 0，头行 [tier=unit] + 尾行「验收/波次收尾须 full 绿」标识输出"
+    "3887f80：UserListPage.tsx 摘邀请成员 UI（按钮/弹窗/mutation，data-fn M00.F02.I06 随迁退役注记）+ user-list.test.tsx 邀请用例退役（红证据 405 实录）+ CHANGELOG；gate 全绿",
+    "gate 全绿前置：杀 5101 nextjs（gate guard fail-fast「5101 与 DATABASE_URL 目标库不同源」按其提示处理）"
   ],
-  "next": [
-    "无代码欠账；剩余项见 docs/superpowers/plans/2026-09-18-family-leftovers-remediation.md（人裁批/池小项，与本仓无直接涉）"
-  ],
-  "open_questions": [
-    "M00.F05 应用订阅 4 项页面 cdf7e33 已建但状态还是「开发中」——功能状态转「已上线」是走 /tree-change 还是补测试后自然转？"
-  ],
+  "next": "无代码欠账。同族挂账：angular 邀请退役回放另批；shared tsp invitations op 退役人批正门",
+  "open_questions": [],
   "dont": [
-    "不要改 version-lock.json / 给按钮加图标（CLAUDE.md §2）",
-    "不要手写 axios fetch（走 orval 具名函数）",
-    "成员管理 UI 别造新 fixture 形状——用 msw 仓 2026-09-08 apps→clients/users→members 重命名后的契约",
-    "--all 单值 DATABASE_URL 会把本仓 DB 门连到 lab_test（Task 6 R2/R3 实证）；本仓 canonical=saas_test"
+    "gate 自启 5101 时若已有 nextjs 钉错库（非 saas_dev）会被 fail-fast 拒——先按端口反查杀旧实例再跑",
+    "成员管理 UI 走 orval 具名函数，禁手写 axios fetch"
   ],
   "active_branch": "master"
 }

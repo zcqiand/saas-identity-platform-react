@@ -90,6 +90,7 @@ export interface SeedUserRow {
 export interface SeedRoleRow {
   id: string;
   roleCode: string;
+  roleName: string;
   tenantId: string;
 }
 

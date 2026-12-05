@@ -4,10 +4,11 @@
 //   M04 应用管理（F01 应用维护 / F04 菜单管理）
 // 纯数据模块：不碰 router / store，测试直接断言层级结构（tests/integration/nav-modules）。
 // fnId = 权限点（一个子项 = 一个权限点），页面挂 data-fn 用，改动须同 commit 评审。
-// M01 用户管理：whoami 已接线顶栏徽标（app-shell），无独立控制台路由，不进 nav；
+// M01.F05 平台用户管理（REQ-2026-038 §4，2026-11-07 人裁）：/admin/users 只读列表，组放最前。
+// M01 其余（whoami/SSO 视图）无控制台路由，不进 nav；
 // M00.F04 角色权限挂角色下钻路由（/roles/:rid/menus），非 nav 直达页。
 import type { ReactNode } from "react";
-import { Building2, Users, Shield, Boxes, FolderTree } from "lucide-react";
+import { Building2, Users, UserCog, Shield, Boxes, FolderTree } from "lucide-react";
 
 export interface NavItem {
   to: string;
@@ -20,6 +21,14 @@ export interface NavItem {
 
 export function buildNavItems(tenantForNav: string): NavItem[] {
   return [
+    // M01.F05 平台用户管理（REQ-2026-038 §4：用户管理组放租户管理前）
+    {
+      to: "/admin/users",
+      label: "用户管理",
+      group: "用户管理",
+      icon: <UserCog className="h-4 w-4" />,
+      fnId: "M01.F05.I01",
+    },
     // M00 租户管理（模块）
     {
       to: "/tenants",
@@ -67,3 +76,15 @@ export function buildNavItems(tenantForNav: string): NavItem[] {
     },
   ];
 }
+
+// 公共段名映射（2026-11-04 人工测试反馈：面包屑「首页 > 一级菜单 > 二级菜单」标签
+// 与侧边栏菜单同源，不再页内散落 SUB_PATH_LABEL）——由 nav 菜单定义推导：
+// 取每项路径末段（占位租户段为非数字即跳过）→ label。加/改菜单只动上面 buildNavItems。
+export const PATH_SEGMENT_LABELS: Record<string, string> = Object.fromEntries(
+  buildNavItems(":tenantId")
+    .map((item) => {
+      const seg = item.to.split("/").filter(Boolean).pop() ?? "";
+      return seg && !seg.includes(":") ? [seg, item.label] : null;
+    })
+    .filter((x): x is [string, string] => x !== null),
+);

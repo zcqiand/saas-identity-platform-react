@@ -56,10 +56,13 @@ describe("M04.F01 应用列表——契约 OAuthClient 形状", () => {
     }
   });
 
-  it("数字 status：种子四应用全为 1 → 每行渲染活跃徽章", async () => {
+  // 批 24 simplify 同步（镜像 nextjs 批 22）：状态徽章默认文案翻正 启用/停用——
+  // 旧钉面 活跃/已暂停 随 StatusBadge LABEL_ZH 翻正退役（本批 T1 逃逸红，实修于此）
+  it("数字 status：种子四应用全为 1 → 每行渲染启用徽章，无 活跃/已暂停", async () => {
     renderApp();
     await screen.findByText(SEED.apps[0].clientName);
-    expect(screen.getAllByText("活跃").length).toBe(SEED.apps.filter((a) => a.status === 1).length);
+    expect(screen.getAllByText("启用").length).toBe(SEED.apps.filter((a) => a.status === 1).length);
+    expect(screen.queryByText("活跃")).toBeNull();
     expect(screen.queryByText("已暂停")).toBeNull();
   });
 

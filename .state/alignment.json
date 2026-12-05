@@ -3,10 +3,10 @@
   "project": "saas-identity-platform-react",
   "functions": {
     "modules": 3,
-    "features": 13,
-    "items": 51
+    "features": 14,
+    "items": 52
   },
-  "warnings_total": 96,
+  "warnings_total": 98,
   "warnings": {
     "已上线但无设计映射": [
       "M00.F01.I01",
@@ -36,6 +36,7 @@
       "M01.F03.I02",
       "M01.F04.I03",
       "M01.F04.I06",
+      "M01.F05.I01",
       "M04.F01.I01",
       "M04.F01.I02",
       "M04.F01.I03",
@@ -92,6 +93,7 @@
       "M00.F05.I04",
       "M01.F02.I01",
       "M01.F03.I02",
+      "M01.F05.I01",
       "M04.F01.I01",
       "M04.F01.I02",
       "M04.F01.I03",
@@ -569,6 +571,22 @@
       "designs": [],
       "tests": [],
       "entry": []
+    },
+    "M01.F05.I01": {
+      "name": "用户列表（平台级）",
+      "status": "已上线",
+      "type": "查询",
+      "requirements": [],
+      "flows": [],
+      "designs": [],
+      "tests": [
+        "output\\saas-identity-platform-contract-test\\tests\\admin-users-search.test.ts:1205 (path)",
+        "output\\saas-identity-platform-contract-test\\tests\\admin-users-search.test.ts:1348 (path)",
+        "output\\saas-identity-platform-contract-test\\tests\\admin-users-search.test.ts:151 (path)"
+      ],
+      "entry": [
+        "src/pages/AdminUsersListPage.tsx"
+      ]
     },
     "M04.F01.I01": {
       "name": "OAuth 应用列表",
