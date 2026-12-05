@@ -4,6 +4,7 @@
 
 
 ## [Unreleased]
+- feat/refactor(admin-users 镜像批 2026-12-05，REQ-2026-038)：镜像 nextjs admin/users 页+文案批五任务全落地——①平台用户只读页（M01.F05.I01 树镜像登记，搜索/行渲染/空态，nextjs 批17）；②顶栏 UserMenu+AppSwitcher（批20-23，独立登出按钮退役，data-fn M01.F04.I06 随迁菜单项；whoami-badge 保留另议）；③面包屑导航（批14/15，useLocation 适配，PATH_SEGMENT_LABELS 公共映射消费）；④批11/13/21/24 文案与收敛面回放——`src/lib/status.ts` 上收 `sysUserStatusFromSmallint`、`tree-table.tsx` 移植（buildTree/parentMenuOptions/TreeTable）、crud-dialog 补 password+disabled+data-testid、selection-context 补 key 字段、租户/角色/应用/授权/菜单树五页逐字镜像（代码·租户维护·客户端 ID·停用·（无，顶级）等文案）。测试按 live API 真值钉面：nextjs admin/tenants `statusFromSmallint` 2=suspended 与 seed initech=3（member-roles 约定）错位致 initech 线上呈启用——nextjs 侧疑点已报人裁禁私改，react 计数锚 API 现查不锚 SEED。全门 L0-L5 exit 0，TRACE_MAP 再生死引用 0。**挂账：vue/angular 同款回放另批；nextjs 租户状态映射错位待人裁。**
 - refactor(邀请链退役回放 2026-12-03)：`UserListPage` 摘除邀请成员 UI（按钮/弹窗/inviteMut，`M00.F02.I06` data-fn 随迁退役注记）；`user-list.test.tsx`「邀请成员：邀请后新行出现」用例退役（红证据=对已删 invitations 路由 405，2026-12-03 gate L4 实录——nextjs 邀请链退役 2026-11-04 人裁的兄弟仓同步项）。替代路径=创建成员弹窗（既有用例覆盖）；shared tsp invitations op 退役挂账另批走人批正门（ADR-0029）。树行 I06 归 shared SSOT 不动，trace 缺引用落软告警（nextjs 先例）。vue/angular 同款回放仍挂账。
 - chore(gen-shared 2026-12-02)：marker 刷至 shared 5012195（REQ-2026-038 契约补登消费侧对齐——orval 生成面新增 admin-users 组（listSysUsers + Page 信封模型）+ CreateSysUserRequest.password 改 optional；本仓零实现消费，客户端产物随 marker 收敛批入库）。family marker 收敛批成员（nextjs 主批同节奏）。
 
