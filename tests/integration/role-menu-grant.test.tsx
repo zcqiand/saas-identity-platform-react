@@ -110,11 +110,11 @@ afterEach(async () => {
   }
 });
 
-function renderGrant() {
+function renderGrant(qcOpt?: QueryClient) {
   const roleId = testRoleId;
   if (!roleId) throw new Error("fail-fast: TEST- 角色 id 缺失——beforeEach 造角失败？");
   const grantPath = `/api/v1/tenants/${TENANT_ID}/roles/${roleId}/menus`;
-  const qc = new QueryClient();
+  const qc = qcOpt ?? new QueryClient();
   const utils = render(
     <QueryClientProvider client={qc}>
       <TenantProvider>
@@ -131,7 +131,7 @@ function renderGrant() {
       </TenantProvider>
     </QueryClientProvider>,
   );
-  return { utils, grantPath };
+  return { utils, grantPath, qc };
 }
 
 const saveBtn = () =>
@@ -251,7 +251,7 @@ describe("M09.F02 角色菜单授权", () => {
     await screen.findAllByTestId("menu-grant-row");
     // CI 超时根修（2026-12-06）：grant 在途时点清空→granted=∅→grant 落地后
     // useEffect 无条件覆盖回 28 项→保存 (0) 永不出现→30s 超时（run 47539099788
-    // 实锤；页面覆盖式初始化是 nextjs 正源同款家族形，页面侧修复挂人裁）。
+    // 实锤；页面覆盖式初始化缺陷已人裁批修（bug 免人批），见下方（重）到达用例。
     // 先等 grant 水合（保存 (28)）再点清空，归零即稳定态。
     await waitFor(() => {
       expect(saveBtn().textContent).toBe(`保存 (${acmeAdminGrantCount()})`);
@@ -263,6 +263,50 @@ describe("M09.F02 角色菜单授权", () => {
     await waitFor(() => {
       expect(saveBtn().textContent).toBe("保存 (0)");
     });
+  }, 30_000);
+
+  // 人裁 bug 修复（2026-12-06，人裁裁定：bug 修复免人批）：授权数据（重）到达
+  // 不冲掉用户已做的清空/编辑——覆盖式 useEffect 初始化会在任何 data 引用变化时
+  // 无条件回写 selection。setQueryData 模拟 refetch/迟到到达（确定性，不依赖时序；
+  // CI run 47539099788 超时例即本缺陷的时序形态）。修复=dirty 守卫（nextjs 正源
+  // 同批镜像）。
+  it("grant 迟到到达不冲掉用户已做的清空（在途挂起复刻 CI 47539099788 机制）", async () => {
+    // 门禁挂 request 拦截器：grant GET 挂起直到放行——确定性在途窗口（CI test 8
+    // 超时例的真机制：清空在 grant 在途时发生，响应落地后覆盖式 effect 冲掉）。
+    // 已水合后的二次 query 更新在本环境到不了组件（setQueryData/invalidate 实测），
+    // 在途挂起→落地走的是初始水合同一条渲染路径，可复现。
+    let releaseGrant!: () => void;
+    const grantGate = new Promise<void>((r) => {
+      releaseGrant = r;
+    });
+    const interceptor = axios.interceptors.request.use(async (config) => {
+      if (config.method === "get" && (config.url ?? "").includes(`/roles/${testRoleId}/menus`)) {
+        await grantGate;
+      }
+      return config;
+    });
+    try {
+      const { qc } = renderGrant();
+      await screen.findAllByTestId("menu-grant-row"); // menus 到、grant 仍挂起
+      const clearBtn = screen
+        .getAllByRole("button")
+        .find((b) => b.getAttribute("data-fn") === "M00.F04.I04") as HTMLElement;
+      fireEvent.click(clearBtn);
+      await waitFor(() => {
+        expect(saveBtn().textContent).toBe("保存 (0)");
+      });
+      releaseGrant(); // grant 迟到落地
+      await waitFor(() => {
+        expect(
+          qc.getQueryState(["tenantRoleMenusListSysRoleMenus", TENANT_ID, testRoleId])?.status,
+        ).toBe("success");
+      });
+      // 到达后直接断言（无 waitFor，判定即拍）：现覆盖式 effect 冲成 保存 (28)
+      // （实测探针三连拍 28）——修复后保持 保存 (0)
+      expect(saveBtn().textContent).toBe("保存 (0)");
+    } finally {
+      axios.interceptors.request.eject(interceptor);
+    }
   }, 30_000);
 
   // 终审 Important：保存成功 toast 恰 1 次——正源 saveMut 纯 hook 无 onSuccess

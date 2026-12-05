@@ -69,15 +69,20 @@ export function RoleMenuGrantPage() {
   });
 
   const [granted, setGranted] = useState<Set<string>>(new Set());
+  // 用户已编辑（勾选/清空）即停覆盖式初始化——grant 数据（重）到达不冲掉编辑
+  // （2026-12-06 人裁 bug 修复；CI run 47539099788 超时例=本缺陷时序形态：
+  // 清空发生在 grant 在途，响应落地后 effect 无条件覆盖回授权集）
+  const [dirty, setDirty] = useState(false);
 
   useEffect(() => {
+    if (dirty) return;
     const ids = grantQ.data?.menuIds ?? [];
     // 内容不变时保持旧引用（hook 桩每渲染给新 data 引用，直接 new Set 会引发
     // setGranted → 重渲染 → effect 再跑 的无限循环，jsdom 下堆爆）
     setGranted((prev) =>
       prev.size === ids.length && ids.every((id) => prev.has(id)) ? prev : new Set(ids),
     );
-  }, [grantQ.data]);
+  }, [grantQ.data, dirty]);
 
   const menus = (menusQ.data ?? []) as SysMenu[];
   const tree = useMemo(() => buildTree(menus) as unknown as MenuNode[], [menusQ.data]);
@@ -87,10 +92,12 @@ export function RoleMenuGrantPage() {
     if (next.has(id)) next.delete(id);
     else next.add(id);
     setGranted(next);
+    setDirty(true);
   }
 
   function clearAll() {
     setGranted(new Set());
+    setDirty(true);
   }
 
   async function save() {
