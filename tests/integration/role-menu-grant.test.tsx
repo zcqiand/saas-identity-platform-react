@@ -14,7 +14,7 @@
 // CI 冷机上端点首次编译也落在先跑的用例上（lab-react reportNameList 60s 同款
 // 先例）。beforeEach 承担 roles POST/PUT 路由的冷编译，给 60s；写路径用例
 // 另含 PUT 路由读回，给 60s。
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -29,6 +29,15 @@ import {
   acmeAdminGrantCount,
   menusByAppCode,
 } from "../helpers/real-chain";
+
+// 终审 Important 修复钉面：保存成功/失败 toast 恰 1 次（正源 nextjs 的 saveMut
+// 是纯 orval hook 无 onSuccess toast，save() 的 toast 是唯一一份）——react 手动
+// mutation 的 onSuccess/onError toast 与 save() 自带 toast 曾叠成双份。
+const { toastSuccess, toastError } = vi.hoisted(() => ({
+  toastSuccess: vi.fn(),
+  toastError: vi.fn(),
+}));
+vi.mock("sonner", () => ({ toast: { success: toastSuccess, error: toastError } }));
 
 const TENANT_ID = SEED.tenants[0].id;
 const APP_CODE = "lab-management";
@@ -239,6 +248,21 @@ describe("M09.F02 角色菜单授权", () => {
     await waitFor(() => {
       expect(saveBtn().textContent).toBe("保存 (0)");
     });
+  }, 30_000);
+
+  // 终审 Important：保存成功 toast 恰 1 次——正源 saveMut 纯 hook 无 onSuccess
+  // toast，save() 是唯一 toast 面；双份=本批镜像时手动 mutation 残留旧 toast。
+  it("保存成功后成功 toast 恰好弹一次「菜单授权已保存」", async () => {
+    renderGrant();
+    await screen.findAllByTestId("menu-grant-row");
+    await waitFor(() => {
+      expect(saveBtn().textContent).toBe(`保存 (${acmeAdminGrantCount()})`);
+    });
+    fireEvent.click(saveBtn());
+    await waitFor(() => {
+      expect(toastSuccess).toHaveBeenCalledWith("菜单授权已保存");
+    });
+    expect(toastSuccess.mock.calls.filter((c) => c[0] === "菜单授权已保存")).toHaveLength(1);
   }, 30_000);
 
   it("勾选未授权菜单后保存：真 PUT 落库（读回验证，TEST- 行承载）", async () => {

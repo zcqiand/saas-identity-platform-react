@@ -61,11 +61,11 @@ export function RoleMenuGrantPage() {
   const saveMut = useMutation({
     mutationFn: (menuIds: string[]) =>
       tenantRoleMenusSetSysRoleMenus(tenantId!, roleId!, { menuIds }, { clientId: "" } as never),
+    // 终审 Important 修复：mutation 不挂 toast（正源 nextjs saveMut=纯 orval hook），
+    // save() 的 toast 是唯一一份——曾与 onSuccess/onError toast 叠成双份。
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["tenantRoleMenusListSysRoleMenus", tenantId, roleId] });
-      toast.success("菜单授权已保存");
     },
-    onError: (err) => toast.error(`保存失败：${toApiError(err).message}`),
   });
 
   const [granted, setGranted] = useState<Set<string>>(new Set());
