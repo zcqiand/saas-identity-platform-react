@@ -209,6 +209,14 @@ describe("M09.F02 角色菜单授权", () => {
     );
     renderGrant();
     const rows = await screen.findAllByTestId("menu-grant-row");
+    // CI 假红根修（2026-12-06）：findAllByTestId 只等 menusQ（菜单行渲染），checkbox
+    // 勾选态来自 grantQ→useEffect 初始化——grant 在途时断言必假（run 47539099788
+    // 712ms expected true got false 实锤；本地 grant 先落故 10/10 绿）。锚保存计数
+    // =grant 集合大小的直接可观测量（同 test「保存按钮初始显示」的锚法），先等
+    // grant 水合再断言 checkbox。
+    await waitFor(() => {
+      expect(saveBtn().textContent).toBe("保存 (1)");
+    });
     const checkedRow = rows.find((r) => r.getAttribute("data-menu-id") === onlyGranted.id);
     const uncheckedRow = rows.find((r) => r.getAttribute("data-menu-id") === labMenus[1]!.id);
     expect(checkedRow).toBeTruthy();
@@ -241,6 +249,13 @@ describe("M09.F02 角色菜单授权", () => {
   it("清空按钮把保存按钮数字归零", async () => {
     renderGrant();
     await screen.findAllByTestId("menu-grant-row");
+    // CI 超时根修（2026-12-06）：grant 在途时点清空→granted=∅→grant 落地后
+    // useEffect 无条件覆盖回 28 项→保存 (0) 永不出现→30s 超时（run 47539099788
+    // 实锤；页面覆盖式初始化是 nextjs 正源同款家族形，页面侧修复挂人裁）。
+    // 先等 grant 水合（保存 (28)）再点清空，归零即稳定态。
+    await waitFor(() => {
+      expect(saveBtn().textContent).toBe(`保存 (${acmeAdminGrantCount()})`);
+    });
     const clearBtn = screen
       .getAllByRole("button")
       .find((b) => b.getAttribute("data-fn") === "M00.F04.I04") as HTMLElement;
