@@ -2,7 +2,7 @@
 // 处置矩阵「保留 spy 模式」：纯 UI 逻辑测试，axios.get 本地打桩（非 msw），
 // 桩数据源 = saas-shared seeds（原 setup.ts mock 墙的 fixtures 替换）。
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, act } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import axios from "axios";
@@ -131,18 +131,39 @@ describe("面包屑 label map 防回潮", () => {
   });
 });
 
-// 顶栏 whoami 徽标（真链路）：本文件其余用例走 axios spy 桩，徽标数据必须来自
-// 真 /api/v1/me（TEST_TOKEN 身份 = 种子 alice，带 email）——用例内撤桩恢复真
-// axios（setup.ts 拦截器 baseURL=:5101 + Bearer TEST_TOKEN 接桥在桩之下）。
-describe("顶栏 whoami 徽标", () => {
-  it("顶栏渲染 whoami 徽标（email，降级 id）", async () => {
-    // 撤桩 = 把 beforeEach 装的 spy 实现整体换成真 axios.get（走 setup.ts 拦截器
-    // baseURL=:5101 + Bearer TEST_TOKEN），不用 mockRestore——叠层 spy 剥不净（见上）。
-    vi.mocked(axios.get).mockImplementation(realAxiosGet as unknown as typeof axios.get);
+// 顶栏 whoami 徽标退役（2026-12-06 人裁：邮箱徽标与登出侧 UserMenu 身份展示
+// 重复）。徽标摘除后邮箱身份只由 UserMenu 承载。
+describe("顶栏 whoami 徽标退役", () => {
+  it("顶栏不再渲染 whoami 邮箱徽标（/me 已解析并提交后仍不出现）", async () => {
+    // /me 本地桩（同步 resolved）——徽标若还接在 whoami 上，query 解析提交后
+    // 必然渲染；先等请求真发生并 settle，再断言徽标不存在。直接真链路会踩
+    // 「断言跑在解析前」的假绿（query 还在飞，徽标未挂，absence 恒真）。
+    const mePayload = {
+      data: { id: "u-alice", email: "alice@acme.io", displayName: "alice" },
+    };
+    vi.mocked(axios.get).mockImplementation(((url: string, config?: unknown) => {
+      // 精确匹配 /me 本体——/me/tenants（TenantSwitcher memberships）必须放行真链路
+      if (/\/api\/v1\/me(\?|$)/.test(String(url))) {
+        return Promise.resolve(mePayload);
+      }
+      return realAxiosGet(url, config as never) as never;
+    }) as unknown as typeof axios.get);
     renderApp("/admin/clients/lab-management/menus");
 
-    const badge = await screen.findByTestId("whoami-badge");
-    expect(badge.textContent).toContain("@"); // TEST_TOKEN 身份为种子用户（有 email）
-    expect(badge.getAttribute("title")).toBeTruthy(); // title=id
+    await screen.findByRole("navigation", { name: "breadcrumb" });
+    // 冲刷微任务队列——红世界（徽标还接 whoami）里桩已同步 resolve，冲刷后徽标
+    // 必然提交渲染、断言必红；绿世界（已退役）无 /me 调用，徽标永不出现。
+    await act(async () => {
+      await Promise.resolve();
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.queryByTestId("whoami-badge")).toBeNull();
+    const topbar = document.querySelector("header");
+    expect(
+      topbar?.textContent ?? document.body.textContent,
+      "顶栏不得出现裸邮箱徽标",
+    ).not.toContain("@acme.io");
   });
 });

@@ -4,6 +4,28 @@
 
 ## [Unreleased]
 
+- refactor(页面单标题收口第二批·扩展 2026-12-06 人裁三连)：
+  ① AppListPage「应用列表 (N)」CardTitle 撤除（第四处，页头 应用维护）——
+  CardHeader 整块退役，import 收窄 Card/CardContent；
+  ② TenantListPage 双标题退役——PageHeader description（管理 SaaS 平台上的
+  所有租户账号 + ·已选中 ACME Corp(acme)）与「租户列表 (N)」CardTitle 整撤，
+  selectedKey 兜底链随之退役（选中态由行高亮承载）；
+  ③ 顶栏 whoami 邮箱徽标退役（与 UserMenu 身份展示重复）——app-shell
+  whoamiQ/whoami/useMeWhoami 整链摘除，邮箱身份只由 UserMenu 承载。
+  顺手根修：面包屑 Link `hover:s late-900` 断类（空格劈成两个无效 tailwind
+  类，HEAD 既有）→ `hover:text-slate-900`（vue 正本同位同款）。
+  钉面：app-list「无卡片级复述标题」/ tenant-list「无复述副标题与卡片级标题」
+  与两条 (acme) 复述翻转 / sidebar-active「顶栏 whoami 徽标退役」（/me 本地桩
+  与 act 冲刷两态确定性——真链路直断会踩「断言跑在解析前」假绿，/me 精确匹配
+  放行 /me/tenants）。
+  红先：L4 红证 2026-12-06T14:45 5 failed | 25 passed 实录（phase lock 红进
+  绿出正门）；修复后三文件 30/30 绿，全量门 L0-L5 exit 0。
+  测试指纹两枚在册：`findByTestId` 多行命中走 getBy 语义无限重试 30s 超时
+  （findAllBy 配对）；桩 `includes("/api/v1/me")` 误吞 /me/tenants 致
+  memberships.find is not a function（精确 `\/me(\?|$)`）。
+  angular fed4dfe 同批已推；vue 同款卡 M01.F01.I01 树退回人批（提案
+  .state/tree-change.json 已落，--approve 待人）；nextjs 接续本批。
+
 - refactor(卡片级复述标题退役 2026-12-06 人裁，页面单标题收口第二批)：
   UserListPage「租户成员列表 (共 N 人)」(data-testid=user-total) /
   RoleListPage「角色列表 (N)」/ TenantApplicationsListPage「租户应用列表 (N)」

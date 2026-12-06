@@ -18,7 +18,7 @@ import type {
   UpdateOAuthClientRequest,
 } from "@/api/endpoints/model";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -171,9 +171,8 @@ export function AppListPage() {
         }
       />
       <Card>
-        <CardHeader>
-          <CardTitle>应用列表 ({apps.length})</CardTitle>
-        </CardHeader>
+        {/* 2026-12-06 人裁（页面单标题收口第四处）：卡片级「应用列表 (N)」复述标题
+            退役——页头 h1 已是「应用维护」 */}
         <CardContent className="px-0">
           {list.isPending ? (
             <PageLoading />

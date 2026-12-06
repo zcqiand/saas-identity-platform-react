@@ -27,6 +27,14 @@ function renderApp() {
 }
 
 describe("M04.F01 应用列表（平台级）", () => {
+  // 2026-12-06 人裁（页面单标题收口第二批扩展）：卡片级「应用列表 (N)」复述
+  // 标题退役——页头 h1 已是「应用维护」
+  it("无卡片级复述标题：页面不出现「应用列表」文案", async () => {
+    renderApp();
+    await screen.findAllByTestId("app-row");
+    expect(screen.queryByText(/应用列表/), "卡片级复述标题应退役").toBeNull();
+  });
+
   it("渲染 4 个应用行，新建按钮挂 data-fn=M04.F01.I02", async () => {
     renderApp();
     const rows = await screen.findAllByTestId("app-row");
