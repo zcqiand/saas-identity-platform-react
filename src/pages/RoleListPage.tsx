@@ -12,7 +12,6 @@ import {
   tenantRolesListSysRoles,
   tenantRolesUpdateSysRole,
 } from "@/api/endpoints/tenant-roles/tenant-roles";
-import { useAdminTenantsGetTenant } from "@/api/endpoints/admin-tenants/admin-tenants";
 import type { CreateSysRoleRequest, SysRole, UpdateSysRoleRequest } from "@/api/endpoints/model";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,9 +40,8 @@ const EDIT_FIELDS = FIELDS.filter((f) => f.name !== "roleCode");
 export function RoleListPage() {
   const { tenantId } = useParams<{ tenantId: string }>();
   const qc = useQueryClient();
-  const tenantQ = useAdminTenantsGetTenant(tenantId!, { query: { enabled: !!tenantId } });
-  const tenant = tenantQ.data?.data ?? null;
-  const tenantLabel = tenant ? `租户 ${tenant.name}（${tenant.tenantKey}）` : "租户未知";
+  // 镜像 nextjs e4ff544（2026-12-06 人裁）：页面单标题——租户上下文复述副标题退役
+  // （「X 的角色矩阵」），顶栏租户切换器已承载该信息；tenantQ 取名链随之整链退役。
 
   const list = useQuery<SysRole[]>({
     queryKey: ["tenantRolesListSysRoles", tenantId],
@@ -89,7 +87,6 @@ export function RoleListPage() {
     <div className="space-y-6">
       <PageHeader
         title="租户角色"
-        description={`${tenantLabel} 的角色矩阵`}
         actions={
           <Button onClick={() => setCreateOpen(true)} data-fn="M00.F03.I02">
             新建角色

@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- refactor(页面单标题 2026-12-06 人裁镜像)：租户上下文复述副标题退役——
+  RoleListPage/UserListPage/TenantApplicationsListPage 三页 PageHeader
+  `description=\`${tenantLabel} 的…\``（角色矩阵/所有成员/应用订阅）整行撤除，
+  tenantQ→tenant→tenantLabel 取名链与 useAdminTenantsGetTenant import 随之整链退役
+  （顶栏租户切换器已承载该信息）。范围裁定与 nextjs 正源同：职责说明类
+  （tenants 页·已选中）与实体上下文类（确认弹窗 description、授权页角色名）保留。
+  红先：三 spec 各加「页面单标题」钉面（L4 红证 2026-12-06T12:33 3 failed 实录，
+  phase lock 红进绿出）；修复后 24/24 绿，全量门 L0-L5 exit 0。
+  正源 nextjs e4ff544；vue/angular 同款镜像另批。
 - fix(role-menu-grant 覆盖式初始化 2026-12-06 人裁 bug 修复)：页面侧 dirty 守卫——用户勾选/清空后 grant 数据（重）到达不再冲掉编辑（同批 nextjs 正源镜像）。红证=在途门禁确定性复刻（request 拦截器挂起 grant GET→点清空→放行→`expected '保存 (28)' to be '保存 (0)'`，L4 红证 2026-12-06T07:06）；CI run 47539099788 超时例=本缺陷时序形态。测试侧「迟到到达」用例同批落地（新用例「grant 迟到到达不冲掉」）。全门 L0-L5 exit 0。
 - fix(role-menu-grant CI 假红根修 2026-12-06)：run 47539099788 两例假红根因=grant 水合竞态——`findAllByTestId("menu-grant-row")` 只等 menusQ（菜单行渲染），checkbox 勾选态/保存计数来自 grantQ→useEffect 无条件覆盖式初始化（nextjs 正源同款家族形）。①「已授权 checkbox 勾选/不勾」在 grant 在途时断言 → expected true got false（CI 712ms 实锤，本地 grant 先落 10/10 绿故无法复现）；②「清空归零」在 grant 在途时点清空 → granted=∅ → grant 落地后 effect 覆盖回 28 项 → 保存 (0) 永不出现 → asyncUtilTimeout=30s 耗尽撞 testTimeout。修复=两例先 `waitFor(保存 (N))` 等 grant 水合再断言/交互（锚数据自身可观测量，同「保存按钮初始显示」锚法）。单文件 ×1 + gate L0-L5 exit 0。
 - feat/refactor(admin-users 镜像批 2026-12-05，REQ-2026-038)：镜像 nextjs admin/users 页+文案批五任务全落地——①平台用户只读页（M01.F05.I01 树镜像登记，搜索/行渲染/空态，nextjs 批17）；②顶栏 UserMenu+AppSwitcher（批20-23，独立登出按钮退役，data-fn M01.F04.I06 随迁菜单项；whoami-badge 保留另议）；③面包屑导航（批14/15，useLocation 适配，PATH_SEGMENT_LABELS 公共映射消费）；④批11/13/21/24 文案与收敛面回放——`src/lib/status.ts` 上收 `sysUserStatusFromSmallint`、`tree-table.tsx` 移植（buildTree/parentMenuOptions/TreeTable）、crud-dialog 补 password+disabled+data-testid、selection-context 补 key 字段、租户/角色/应用/授权/菜单树五页逐字镜像（代码·租户维护·客户端 ID·停用·（无，顶级）等文案）。测试按 live API 真值钉面：nextjs admin/tenants `statusFromSmallint` 2=suspended 与 seed initech=3（member-roles 约定）错位致 initech 线上呈启用——nextjs 侧疑点已报人裁禁私改，react 计数锚 API 现查不锚 SEED。全门 L0-L5 exit 0，TRACE_MAP 再生死引用 0。**挂账：vue/angular 同款回放另批；nextjs 租户状态映射错位待人裁。**

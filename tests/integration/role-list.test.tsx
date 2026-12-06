@@ -72,6 +72,22 @@ describe("M02.F01 角色权限（tenant-scoped）", () => {
     expect(screen.queryByText("角色权限")).toBeNull();
   });
 
+  // 镜像 nextjs e4ff544（2026-12-06 人裁）：页面单标题——租户上下文复述副标题退役
+  it("页面单标题：不渲染「X 的角色矩阵」副标题", async () => {
+    const qc = new QueryClient();
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={[`/tenants/${SEED.tenants[0].id}/roles`]}>
+          <Routes>
+            <Route path="/tenants/:tenantId/roles" element={<RoleListPage />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await screen.findByText("租户角色");
+    expect(screen.queryByText(/的角色矩阵/)).toBeNull();
+  });
+
   // 镜像 nextjs 批（2026-11-04 第三批）：界面去英文——表头 Code → 代码
   it("角色表表头显示 代码，不显示 Code", async () => {
     const qc = new QueryClient();

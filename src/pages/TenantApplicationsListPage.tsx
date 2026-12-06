@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAdminClientsListClients } from "@/api/endpoints/admin-clients/admin-clients";
-import { useAdminTenantsGetTenant } from "@/api/endpoints/admin-tenants/admin-tenants";
 import {
   tenantApplicationsListTenantApplications,
   tenantApplicationsRemoveTenantApplication,
@@ -70,11 +69,8 @@ const UPDATE_FIELDS: FieldDef[] = [
 export function TenantApplicationsListPage() {
   const { tenantId } = useParams<{ tenantId: string }>();
   const qc = useQueryClient();
-  const tenantQ = useAdminTenantsGetTenant(tenantId!, { query: { enabled: !!tenantId } });
-  const tenant = tenantQ.data?.data ?? null;
-  const tenantLabel = tenant
-    ? `租户 ${tenant.name}（${(tenant as unknown as { tenantKey?: string }).tenantKey ?? ""}）`
-    : "租户未知";
+  // 镜像 nextjs e4ff544（2026-12-06 人裁）：页面单标题——租户上下文复述副标题退役
+  // （「X 的应用订阅」），顶栏租户切换器已承载该信息；tenantQ 取名链随之整链退役。
 
   const list = useQuery<TenantApplication[]>({
     queryKey: ["tenantApplicationsListTenantApplications", tenantId],
@@ -135,7 +131,6 @@ export function TenantApplicationsListPage() {
     <div className="space-y-6">
       <PageHeader
         title="租户应用"
-        description={`${tenantLabel} 的应用订阅`}
         actions={
           <Button onClick={() => setSubscribeOpen(true)} data-fn="M00.F05.I02">
             订阅应用

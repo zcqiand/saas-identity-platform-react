@@ -115,4 +115,11 @@ describe("M00.F05 租户应用", () => {
     expect(expireTh!.className).toMatch(/w-\d+/);
     expect(appTh!.className).not.toMatch(/w-\d+/); // 应用名称不定宽，吃剩余
   });
+
+  // 镜像 nextjs e4ff544（2026-12-06 人裁）：页面单标题——租户上下文复述副标题退役
+  it("页面单标题：不渲染「X 的应用订阅」副标题", async () => {
+    renderPage();
+    await screen.findByRole("button", { name: "订阅应用" });
+    expect(screen.queryByText(/的应用订阅/)).toBeNull();
+  });
 });

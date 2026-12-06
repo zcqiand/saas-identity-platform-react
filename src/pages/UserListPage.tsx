@@ -17,7 +17,6 @@
 import { useDeferredValue, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAdminTenantsGetTenant } from "@/api/endpoints/admin-tenants/admin-tenants";
 import { useAdminUsersListSysUsers } from "@/api/endpoints/admin-users/admin-users";
 import {
   tenantMembersAssignTenantMemberRoles,
@@ -119,12 +118,8 @@ interface CandidateUser {
 export function UserListPage() {
   const { tenantId } = useParams<{ tenantId: string }>();
   const qc = useQueryClient();
-  // orval 生成的 react-query hook：拉取当前 tenant 的元数据。tenantId 缺失时
-  // 不发请求，加载中/失败显示 fallback。
-  const tenantQ = useAdminTenantsGetTenant(tenantId!, { query: { enabled: !!tenantId } });
-  const tenant = tenantQ.data?.data ?? null;
-  const tenantLabel = tenant ? `租户 ${tenant.name}（${tenant.tenantKey}）` : "租户未知";
-
+  // 镜像 nextjs e4ff544（2026-12-06 人裁）：页面单标题——租户上下文复述副标题退役
+  // （「X 的所有成员」），顶栏租户切换器已承载该信息；tenantQ 取名链随之整链退役。
   const [statusFilter, setStatusFilter] = useState<TenantMemberStatus | "">("");
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(20);
@@ -270,7 +265,6 @@ export function UserListPage() {
     <div className="space-y-6">
       <PageHeader
         title="租户成员"
-        description={`${tenantLabel} 的所有成员`}
         actions={
           <Button onClick={() => setCreateOpen(true)} data-fn="M01.F04.I03">
             添加成员
