@@ -88,11 +88,12 @@ describe("M00.F05 租户应用", () => {
 
   // —— 以下镜像 nextjs tests/integration/tenant-applications-list.test.tsx（批14/第三批）——
 
-  // 2026-11-04 人工测试反馈（第二批）：卡片标题与侧边栏菜单同源——租户应用列表
-  it("卡片标题为 租户应用列表，不再叫 应用订阅列表", async () => {
+  // 2026-12-06 人裁（页面单标题收口第二批）：卡片级「租户应用列表 (N)」复述
+  // 标题退役——页头 h1 已是「租户应用」；旧名 应用订阅列表 仍禁
+  it("无卡片级复述标题，仍不叫 应用订阅列表", async () => {
     renderPage();
     await screen.findAllByTestId("tenant-app-row");
-    expect(screen.getByText(/租户应用列表 \(\d+\)/)).toBeTruthy();
+    expect(screen.queryByText(/租户应用列表/), "卡片级复述标题应退役").toBeNull();
     expect(screen.queryByText("应用订阅列表")).toBeNull();
   });
 

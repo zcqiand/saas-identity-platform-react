@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+- refactor(卡片级复述标题退役 2026-12-06 人裁，页面单标题收口第二批)：
+  UserListPage「租户成员列表 (共 N 人)」(data-testid=user-total) /
+  RoleListPage「角色列表 (N)」/ TenantApplicationsListPage「租户应用列表 (N)」
+  三页 CardTitle 撤除——页头 h1 已承载标题，卡片级复述是第二标题（angular 2a2e077
+  同批镜像）。RoleList/TenantApplications 两页 CardHeader 整块退役
+  （CardHeader/CardTitle import 随之清理）；UserListPage 保留 CardHeader
+  （承载筛选工具行）。钉面翻转：user-list 断言 user-total 为 null + 不含
+  租户成员列表；ta 断言不含 租户应用列表（旧名双禁保留）；role-list 新增
+  「无卡片级复述标题」钉面。红先：L4 红证 2026-12-06T14:15
+  3 failed | 22 passed 实录（phase lock 红进绿出正门）；修复后三文件 25/25 绿，
+  全量门 L0-L5 exit 0。**AppListPage「应用列表 (N)」（页头 应用维护）同款第四处
+  不在本批 scope**——同步清单报人裁。nextjs 同款镜像接续本批。
 - refactor(页面单标题 2026-12-06 人裁镜像)：租户上下文复述副标题退役——
   RoleListPage/UserListPage/TenantApplicationsListPage 三页 PageHeader
   `description=\`${tenantLabel} 的…\``（角色矩阵/所有成员/应用订阅）整行撤除，

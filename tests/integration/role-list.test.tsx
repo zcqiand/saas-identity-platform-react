@@ -88,6 +88,23 @@ describe("M02.F01 角色权限（tenant-scoped）", () => {
     expect(screen.queryByText(/的角色矩阵/)).toBeNull();
   });
 
+  // 2026-12-06 人裁（页面单标题收口第二批）：卡片级「角色列表 (N)」复述标题退役
+  it("无卡片级复述标题：页面不出现「角色列表」文案", async () => {
+    const qc = new QueryClient();
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={[`/tenants/${SEED.tenants[0].id}/roles`]}>
+          <Routes>
+            <Route path="/tenants/:tenantId/roles" element={<RoleListPage />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await screen.findByText("租户角色");
+    await screen.findAllByTestId("role-row");
+    expect(screen.queryByText(/角色列表/), "卡片级复述标题应退役").toBeNull();
+  });
+
   // 镜像 nextjs 批（2026-11-04 第三批）：界面去英文——表头 Code → 代码
   it("角色表表头显示 代码，不显示 Code", async () => {
     const qc = new QueryClient();

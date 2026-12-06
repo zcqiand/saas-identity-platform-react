@@ -1,14 +1,20 @@
 {
-  "current_task": "邀请链退役回放收官（2026-12-03，commit 3887f80）",
+  "current_task": "tenant 两态收敛批收官（2026-12-05，ADR-0057）——react 无代码改动，只复验",
   "done": [
-    "3887f80：UserListPage.tsx 摘邀请成员 UI（按钮/弹窗/mutation，data-fn M00.F02.I06 随迁退役注记）+ user-list.test.tsx 邀请用例退役（红证据 405 实录）+ CHANGELOG；gate 全绿",
-    "gate 全绿前置：杀 5101 nextjs（gate guard fail-fast「5101 与 DATABASE_URL 目标库不同源」按其提示处理）"
+    "本批零代码改动：react 直读契约 status 字符串（active|suspended），无 smallint 映射面；live 复验过（badge 测试 启用×2 停用×1 对 live API 全绿）+ 全门 L0-L5 exit 0",
+    "前批 admin-users 镜像批（REQ-2026-038，425c06d）已在案：M01.F05.I01 树镜像、双 toast 修复波、终审双 PASS"
   ],
-  "next": "无代码欠账。同族挂账：angular 邀请退役回放另批；shared tsp invitations op 退役人批正门",
-  "open_questions": [],
+  "next": [
+    "挂账：vue/angular 同款回放另批；lab-react CI junction race 真修批人裁另立"
+  ],
+  "open_questions": [
+    "prod UPDATE 待人批（ADR-0057 收官件）"
+  ],
   "dont": [
-    "gate 自启 5101 时若已有 nextjs 钉错库（非 saas_dev）会被 fail-fast 拒——先按端口反查杀旧实例再跑",
-    "成员管理 UI 走 orval 具名函数，禁手写 axios fetch"
+    "禁私改 nextjs（对齐令：nextjs 有问题报人裁）",
+    "禁 rerun lab-react CI junction 红跑（已知竞态家族，等真修批）",
+    "vue/angular 同款回放禁顺手做（挂账另批）"
   ],
-  "active_branch": "master"
+  "active_branch": "master",
+  "last_session_summary": "两态批 T11 react 复验（零改动，全门绿）"
 }

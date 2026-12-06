@@ -16,7 +16,7 @@ import type {
   UpdateTenantApplicationRequest,
 } from "@/api/endpoints/model";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -138,9 +138,6 @@ export function TenantApplicationsListPage() {
         }
       />
       <Card>
-        <CardHeader>
-          <CardTitle>租户应用列表 ({apps.length})</CardTitle>
-        </CardHeader>
         <CardContent className="px-0">
           {list.isPending ? (
             <PageLoading />

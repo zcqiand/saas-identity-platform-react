@@ -127,7 +127,7 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "output\\saas-identity-platform-contract-test\\tests\\admin-tenants.test.ts:1024 (path)"
+        "output\\saas-identity-platform-contract-test\\tests\\admin-tenants.test.ts:1077 (path)"
       ],
       "entry": []
     },
@@ -139,7 +139,7 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "output\\saas-identity-platform-contract-test\\tests\\admin-tenants.test.ts:1024 (path)"
+        "output\\saas-identity-platform-contract-test\\tests\\admin-tenants.test.ts:1077 (path)"
       ],
       "entry": [
         "src/pages/TenantListPage.tsx"
@@ -559,7 +559,7 @@
         "output\\saas-identity-platform-contract-test\\tests\\auth.test.ts:3965 (path)"
       ],
       "entry": [
-        "src/components/app/app-shell.tsx"
+        "src/components/user-menu.tsx"
       ]
     },
     "M01.F04.I07": {

@@ -273,7 +273,6 @@ export function UserListPage() {
       />
       <Card>
         <CardHeader>
-          <CardTitle data-testid="user-total">租户成员列表 (共 {total} 人)</CardTitle>
           <div className="flex items-center gap-2">
             <select
               aria-label="状态过滤"
