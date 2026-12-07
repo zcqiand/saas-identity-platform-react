@@ -23,6 +23,10 @@ import { env } from "./env";
 // build 期 import.meta.env.PROD 区分两端：dev 端口表见上；prod 域名 = 各仓
 // deploy nginx vhost（saas-nextjs/aspnetcore/springboot.xiangru.uk）。
 // 2026-09-17 msw 仓已删（剔除设计 Phase 4 提前）：msw 切换项与 prodBaseUrl 移除。
+//
+// === 2026-12-07 人裁批：三→七栈扩容（镜像 lab-react 3f3c9fe / saas-angular 9a7b71d 同批裁定）===
+// 入列判据=CT TARGETS 全契约管理后端 + prod 域名探活；不入列挂账：
+// ktor（X09 槽契约缺面）、django（未进 deploy 链）。端口表 = multi-repo-family §6。
 const IS_PROD_BUILD = import.meta.env.PROD;
 
 export const BACKENDS = [
@@ -40,6 +44,26 @@ export const BACKENDS = [
     key: "springboot",
     baseUrl: "http://localhost:5105",
     prodBaseUrl: "https://saas-springboot.xiangru.uk",
+  },
+  {
+    key: "rails",
+    baseUrl: "http://localhost:5106",
+    prodBaseUrl: "https://saas-rails.xiangru.uk",
+  },
+  {
+    key: "fastapi",
+    baseUrl: "http://localhost:5107",
+    prodBaseUrl: "https://saas-fastapi.xiangru.uk",
+  },
+  {
+    key: "laravel",
+    baseUrl: "http://localhost:5110",
+    prodBaseUrl: "https://saas-laravel.xiangru.uk",
+  },
+  {
+    key: "go",
+    baseUrl: "http://localhost:5111",
+    prodBaseUrl: "https://saas-go.xiangru.uk",
   },
 ] as const;
 

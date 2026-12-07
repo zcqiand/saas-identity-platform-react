@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- feat(api): **后端切换器三→七栈扩容（2026-12-07 人裁批：本仓 3f3c9fe 正典语义回修本仓——
+  saas 侧首落=saas-angular 9a7b71d）**——`BACKENDS` 注册表 +rails/:5106 +fastapi/:5107
+  +laravel/:5110 +go/:5111，prod 域名表 `saas-<stack>.xiangru.uk`；`SELECTABLE_BACKENDS`/
+  `resolveBaseUrl`/`getApiBaseUrl` 消费面语义零改动（三字段 const 形状本仓原生，扩表即可）。
+  入列判据=CT TARGETS 全契约管理后端 + prod 域名探活（2026-12-07 实测七 saas 域名全过）；
+  不入列挂账：ktor（X09 槽契约缺面）、django（未进 deploy 链）。Dockerfile 无涉
+  （prod 表=常量非 VITE 烘焙键，坑 A.4 免疫形状）。TDD：tests/unit/backend-config.test.ts
+  5 例（L4 红证 23:01 五断言全 red 在册 → 七栈表落盘 → 全量门 L0-L5 exit 0）。
+  兄弟仓同步清单：saas-vue（三→七栈 mirror，另批）；lab-react/lab-vue/lab-angular/
+  saas-angular 已落（3f3c9fe/644f02d/a300a14/9a7b71d）。
+
 - refactor(页面单标题收口第二批·扩展 2026-12-06 人裁三连)：
   ① AppListPage「应用列表 (N)」CardTitle 撤除（第四处，页头 应用维护）——
   CardHeader 整块退役，import 收窄 Card/CardContent；

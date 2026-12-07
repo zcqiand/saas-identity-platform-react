@@ -1,11 +1,10 @@
 {
-  "current_task": "tenant 两态收敛批收官（2026-12-05，ADR-0057）——react 无代码改动，只复验",
+  "current_task": "切换器七栈 mirror debt 清偿：本仓 BACKENDS 三→七栈扩容已落（2026-12-07 人裁批回修）；saas-vue mirror 另批",
   "done": [
-    "本批零代码改动：react 直读契约 status 字符串（active|suspended），无 smallint 映射面；live 复验过（badge 测试 启用×2 停用×1 对 live API 全绿）+ 全门 L0-L5 exit 0",
-    "前批 admin-users 镜像批（REQ-2026-038，425c06d）已在案：M01.F05.I01 树镜像、双 toast 修复波、终审双 PASS"
+    "backend-config.ts 七栈扩容（rails 5106/fastapi 5107/laravel 5110/go 5111 + prod 域名表）+ tests/unit/backend-config.test.ts 5 例 TDD（L4 红证 23:01 → 全量门 exit 0）；CHANGELOG 记档"
   ],
   "next": [
-    "挂账：vue/angular 同款回放另批；lab-react CI junction race 真修批人裁另立"
+    "push master；tag 部署待人裁（prod 切换器生效面）"
   ],
   "open_questions": [
     "prod UPDATE 待人批（ADR-0057 收官件）"
