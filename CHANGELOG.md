@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- refactor(contract): 2026-12-08 人裁①③批回放（shared 0aa9bf7，orval 重放 marker 同步）：
+  - 生成面：`TenantMembersInviteTenantUser*` 客户端与 `TenantMembersInviteTenantUserBody` /
+    `TenantMember` / `TenantMemberView` 模型删除；`AuthorizeCodeRequest.scope` 改必填
+    （@minLength 1）。页面无邀请 UI，纯生成面收口
+  - 手写面：`endpoints.schemas.ts` barrel 删三失效 re-export；`lib/oauth-flow.ts`
+    `oauthAuthorize` scope 参数改必填（人裁③ 同形），live 集成测试 5 调用点补
+    `scope: "lab.read"`（CT 正典值）
+  - 树镜像 I06/I07 废弃提案预置（approved=false，待人 --approve）
+  - 兄弟仓同步清单：nextjs d24edf4 / flutter 8fbc684 / vue（同批回放随推）
 - feat(api): **后端切换器三→七栈扩容（2026-12-07 人裁批：本仓 3f3c9fe 正典语义回修本仓——
   saas 侧首落=saas-angular 9a7b71d）**——`BACKENDS` 注册表 +rails/:5106 +fastapi/:5107
   +laravel/:5110 +go/:5111，prod 域名表 `saas-<stack>.xiangru.uk`；`SELECTABLE_BACKENDS`/

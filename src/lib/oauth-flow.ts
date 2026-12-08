@@ -61,11 +61,11 @@ export function validateState(returnedState: string, expected: string): boolean 
   return diff === 0;
 }
 
-/** M04.F03.I01: 授权码签发。返回 `{code, state}`。 */
+/** M04.F03.I01: 授权码签发。返回 `{code, state}`。scope 契约必填（2026-12-08 人裁③）。 */
 export async function oauthAuthorize(args: {
   clientId: string;
   redirectUri: string;
-  scope?: string;
+  scope: string;
   state: string;
 }): Promise<{ code: string; state: string }> {
   const resp = await oAuthAuthorize({

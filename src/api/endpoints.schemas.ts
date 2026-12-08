@@ -37,13 +37,10 @@ export type { SysUser } from "./endpoints/model/sysUser";
 export type { SysUserStatus } from "./endpoints/model/sysUserStatus";
 export type { CreateSysUserRequest } from "./endpoints/model/createSysUserRequest";
 export type { UpdateSysUserRequest } from "./endpoints/model/updateSysUserRequest";
-export type { TenantMember } from "./endpoints/model/tenantMember";
 export type { TenantMemberStatus } from "./endpoints/model/tenantMemberStatus";
-export type { TenantMemberView } from "./endpoints/model/tenantMemberView";
 export type { TenantMemberUserView } from "./endpoints/model/tenantMemberUserView";
 export type { TenantMembersListTenantUsers200 } from "./endpoints/model/tenantMembersListTenantUsers200";
 export type { TenantMembersListTenantUsersParams } from "./endpoints/model/tenantMembersListTenantUsersParams";
-export type { TenantMembersInviteTenantUserBody } from "./endpoints/model/tenantMembersInviteTenantUserBody";
 export type { TenantMembersChangeTenantUserStatusBody } from "./endpoints/model/tenantMembersChangeTenantUserStatusBody";
 export type { SetTenantMemberRolesRequest } from "./endpoints/model/setTenantMemberRolesRequest";
 

@@ -28,9 +28,7 @@ import type {
   ErrorResponse,
   SetTenantMemberRolesRequest,
   TenantMemberUserView,
-  TenantMemberView,
   TenantMembersChangeTenantUserStatusBody,
-  TenantMembersInviteTenantUserBody,
   TenantMembersListTenantUsers200,
   TenantMembersListTenantUsersParams,
   UpdateSysUserRequest,
@@ -246,84 +244,6 @@ export const useTenantMembersCreateTenantUser = <
   TContext
 > => {
   const mutationOptions = getTenantMembersCreateTenantUserMutationOptions(options);
-
-  return useMutation(mutationOptions, queryClient);
-};
-export const tenantMembersInviteTenantUser = (
-  tenantId: string,
-  tenantMembersInviteTenantUserBody: TenantMembersInviteTenantUserBody,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<TenantMemberView>> => {
-  return axios.post(
-    `/api/v1/tenants/${tenantId}/members/invitations`,
-    tenantMembersInviteTenantUserBody,
-    options,
-  );
-};
-
-export const getTenantMembersInviteTenantUserMutationOptions = <
-  TError = AxiosError<ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof tenantMembersInviteTenantUser>>,
-    TError,
-    { tenantId: string; data: TenantMembersInviteTenantUserBody },
-    TContext
-  >;
-  axios?: AxiosRequestConfig;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof tenantMembersInviteTenantUser>>,
-  TError,
-  { tenantId: string; data: TenantMembersInviteTenantUserBody },
-  TContext
-> => {
-  const mutationKey = ["tenantMembersInviteTenantUser"];
-  const { mutation: mutationOptions, axios: axiosOptions } = options
-    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof tenantMembersInviteTenantUser>>,
-    { tenantId: string; data: TenantMembersInviteTenantUserBody }
-  > = (props) => {
-    const { tenantId, data } = props ?? {};
-
-    return tenantMembersInviteTenantUser(tenantId, data, axiosOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type TenantMembersInviteTenantUserMutationResult = NonNullable<
-  Awaited<ReturnType<typeof tenantMembersInviteTenantUser>>
->;
-export type TenantMembersInviteTenantUserMutationBody = TenantMembersInviteTenantUserBody;
-export type TenantMembersInviteTenantUserMutationError = AxiosError<ErrorResponse>;
-
-export const useTenantMembersInviteTenantUser = <
-  TError = AxiosError<ErrorResponse>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof tenantMembersInviteTenantUser>>,
-      TError,
-      { tenantId: string; data: TenantMembersInviteTenantUserBody },
-      TContext
-    >;
-    axios?: AxiosRequestConfig;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof tenantMembersInviteTenantUser>>,
-  TError,
-  { tenantId: string; data: TenantMembersInviteTenantUserBody },
-  TContext
-> => {
-  const mutationOptions = getTenantMembersInviteTenantUserMutationOptions(options);
 
   return useMutation(mutationOptions, queryClient);
 };
