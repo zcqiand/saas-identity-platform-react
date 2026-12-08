@@ -27,6 +27,10 @@ export default defineConfig({
     fileParallelism: false,
     // 真链路 jsdom 测试吃真 nextjs dev 冷编译（单路由 10-20s 常态），10s 恒误报。
     testTimeout: 30000,
+    // 同一延迟预算要盖住 hook：tenant-applications afterEach 真 DELETE erp 订阅行
+    // （隔离纪律）首撞冷编译同样 10-20s，默认 hookTimeout=10000 恒误报
+    // （2026-12-08 gate 实证「Hook timed out in 10000ms」×3）。
+    hookTimeout: 30000,
     globalSetup: ["./tests/global-setup.ts"],
     setupFiles: ["./tests/setup.ts"],
     reporters: ["default", new FnReporter() as any],

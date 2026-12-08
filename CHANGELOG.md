@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- refactor(计数卡第三批·2026-12-08 人裁)：AdminUsersListPage「用户列表 (N)」与
+  MenuTreePage「菜单树 (N 项)」卡片级复述计数退役——页头 h1 已承载单标题，
+  计数与列表本体冗余（AppListPage 第四处同款先例）。
+  兄弟仓同步清单：saas-vue / saas-angular（同批回放随推）。
 - refactor(contract): 2026-12-08 人裁①③批回放（shared 0aa9bf7，orval 重放 marker 同步）：
   - 生成面：`TenantMembersInviteTenantUser*` 客户端与 `TenantMembersInviteTenantUserBody` /
     `TenantMember` / `TenantMemberView` 模型删除；`AuthorizeCodeRequest.scope` 改必填

@@ -54,7 +54,9 @@ export function AdminUsersListPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-3">
-            <span>用户列表 ({users.length})</span>
+            {/* 2026-12-08 人裁（计数卡第三批）：卡片级「用户列表 (N)」复述标题
+                退役——页头 h1 已是「用户管理」，计数与列表本体冗余 */}
+            <span>用户列表</span>
             <span className="flex items-center gap-2 font-normal">
               <Input
                 data-testid="admin-users-search"
