@@ -1,5 +1,7 @@
 # SaaS 多租户多应用身份平台 · React 前端
 
+简体中文 | [繁體中文](README.zh-TW.md) | [English](README.en.md) | [日本語](README.ja.md)
+
 SaaS 多租户多应用身份平台的 React 前端 —— Vite + shadcn/ui，env 驱动单 URL（ADR-0014）。
 
 本仓为《React从入门到项目实践》（亚马逊电子书）案例二「SaaS 多租户多应用身份平台」（第 39-42 章）的可运行配套工程，是书稿代码块的 **source of truth**。
