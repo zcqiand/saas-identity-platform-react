@@ -13,7 +13,6 @@ import { buildNavItems, PATH_SEGMENT_LABELS } from "./nav-items";
 import { TenantSwitcher } from "@/components/tenant-switcher";
 import { AppSwitcher } from "@/components/app-switcher";
 import { UserMenu } from "@/components/user-menu";
-import { BackendBadge } from "./backend-badge";
 import { Separator } from "@/components/ui/separator";
 import { Toaster } from "@/components/ui/sonner";
 import { PageLoading } from "./page-loading";
@@ -71,13 +70,12 @@ export function AppShell() {
 
   // 2026-11-04 人工测试反馈（2026-12-05 批落地）：独立登出按钮退役，登出收进
   // UserMenu 下拉（镜像 nextjs 批20-23 同款顶栏）。
-
-  const footerExtras = <BackendBadge />;
+  // 1.C-4（2026-12-09 人裁）：后端切换器只放登录界面，内页挂载已撤。
 
   return (
     <div className="min-h-screen flex bg-gradient-to-br from-slate-50 via-white to-slate-100">
       <Toaster />
-      <SidebarNav items={navItems} footerExtras={footerExtras} />
+      <SidebarNav items={navItems} />
       <div className="flex-1 flex flex-col min-w-0">
         <header className="h-14 bg-white/80 backdrop-blur border-b border-slate-200 flex items-center justify-between px-6 shrink-0">
           <nav className="flex items-center gap-1 text-sm" aria-label="breadcrumb">

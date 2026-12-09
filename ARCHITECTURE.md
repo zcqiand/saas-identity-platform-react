@@ -2,7 +2,7 @@
 
 > 一句话定位：saas-identity-platform 多仓家族中的 **React 前端仓**——同一份 shared 契约的 React 19 + Vite SPA 实现，API 客户端由 shared 契约经 orval 两步 codegen 生成，消费家族内任一真后端（默认 nextjs :5101），由 suite harness 做 L1-L4 门禁。
 
-生成日期：2026-09-22 ｜ 锚定 HEAD：6898c3f ｜ 生成方式：DeepWiki 风格架构扫描
+生成日期：2026-12-09（1.C-4 切换器收口批随批重制；初版 2026-09-22）｜ 锚定 HEAD：1.C-4 工作区（提交后补）｜ 生成方式：DeepWiki 风格架构扫描 + 随批增量重制
 
 ## 1. 总览
 
@@ -39,8 +39,7 @@ graph LR
     end
 
     hc -->|"axios + Bearer"| nextjs["saas-identity-platform-nextjs :5101<br/>（默认真后端，兼 IdP）"]
-    hc -.->|"切换器"| sb["springboot :5105"]
-    hc -.->|"切换器"| asp["aspnetcore :5104"]
+    hc -.->|"切换器（仅登录页）"| bk["七栈可选：aspnetcore :5104 / springboot :5105 /<br/>rails :5106 / fastapi :5107 / laravel :5110 / go :5111<br/>（prod 各自 saas-&lt;stack&gt;.xiangru.uk）"]
     nextjs --> pg[("PostgreSQL<br/>saas_dev")]
 
     subgraph tests["tests/（vitest 集成）"]
@@ -55,7 +54,7 @@ graph LR
 
 1. **契约边界是单向的**：shared 仓只产 `openapi.yaml`；本仓通过 `scripts/gen-shared.ts` 两步流水线（shared `emit:openapi` → 本地 orval）消费生成物，**禁止**直接 import shared 的 TS 代码（CLAUDE.md §2 铁律）。
 2. **HTTP 边界收口在一个文件**：所有请求都经 `src/api/http-client.ts` 的 axios 拦截器注入 baseURL 与 Bearer token；组件内直接 `fetch` 是被禁的（唯一豁免是 `apiRequest` 兼容包装）。
-3. **后端可切但不常态**：`backend-config.ts` 提供运行时切换器（localStorage `saas.api.backend` 持久化，dev 走 localhost 端口表，prod 走各仓 deploy nginx 域名）；默认值来自 env 单 URL。
+3. **后端可切但不常态，nextjs 是真默认**（1.C-4，2026-12-09 人裁）：`backend-config.ts` 提供七栈运行时切换器（localStorage `saas.api.backend` 持久化，dev 走 localhost 端口表，prod 走各仓 deploy nginx 域名）；未选择/存储无效 key 一律归一 `DEFAULT_BACKEND_KEY = "nextjs"`（「env 默认」项已退役），SSR 档返回 "" 保持 env 同源语义；切换器只挂登录界面，app-shell 内页不挂载。
 4. **测试打真服务**：`tests/global-setup.ts` 起真 saas-nextjs :5101 并铸真 JWT，绝不降级 mock——这是与「msw fixtures 直连」旧描述的现行差异（见 §5 演化注记）。
 
 ## 3. 模块分解
@@ -65,7 +64,7 @@ graph LR
 | `src/api/endpoints/` | **orval 生成物（整目录 orval-owned）**：11 个 tag 文件（auth/oauth/me/tenants/admin-tenants/admin-clients/clients/client-menus/tenant-members/tenant-roles/tenant-role-menus/tenant-applications）+ `model/` schemas | `endpoints/auth/auth.ts`、`endpoints/model/index.ts` |
 | `src/api/endpoints.schemas.ts` | 手写 barrel：纯 re-export 生成类型，零手写 interface（Phase C4 手写 override 全删） | `endpoints.schemas.ts` |
 | `src/api/http-client.ts` | axios 拦截器装配：注入 baseURL + Bearer；`ApiError` 封装；401 清 `saas.*` localStorage 并踢回 `/login`（豁免 auth/oauth 流与登录页） | `installHttpClient()` |
-| `src/api/backend-config.ts` + `src/api/env.ts` | 后端寻址：env 单 URL + 运行时切换器（dev 端口表 / prod 域名，`import.meta.env.PROD` 分档）；`src/api/env.ts` 是 `VITE_*` 全仓唯一适配点 | `getApiBaseUrl()`、`BACKENDS` |
+| `src/api/backend-config.ts` + `src/api/env.ts` | 后端寻址：七栈注册表 + 运行时切换器（dev 端口表 / prod 域名，`import.meta.env.PROD` 分档）；真默认 `DEFAULT_BACKEND_KEY = "nextjs"` 归一；`src/api/env.ts` 是 `VITE_*` 全仓唯一适配点 | `getApiBaseUrl()`、`BACKENDS`、`DEFAULT_BACKEND_KEY` |
 | `src/state/tenant-context.tsx` | 会话状态：currentTenantId/accessToken/refreshToken/user，持久化 `localStorage["saas.tenant"]`，lazy initializer 同步 hydrate | `TenantProvider`、`useTenant` |
 | `src/state/selection-context.tsx` | 页面级焦点选中（当前租户/应用 id+name），持久化 `saas.selected.tenant` / `saas.selected.app` | `SelectionProvider` |
 | `src/lib/oauth-flow.ts` | OAuth 2.0 授权码流（RFC 6749 §4.1）薄包装：state 生成/校验 + token 兑换，叠在 orval `oauth.ts` 之上；对应 M04.F03.I01-I03 | `generateState()`、`consumeState()` |
@@ -115,7 +114,7 @@ sequenceDiagram
   - 同步水位由 `.state/last-gen-shared.json` marker 记账（ADR-0026）。
 - **对家族其他仓**：
   - **saas-identity-platform-nextjs**：单测真链路后端 + 默认 API 目标 + OAuth IdP（`:5101`）；`tests/global-setup.ts` 读取其 `.env.local` 键（仅 process.env 缺失时）。
-  - **后端切换器**：aspnetcore `:5104` / springboot `:5105`；prod 域名 `saas-aspnetcore/saas-springboot.xiangru.uk`（`backend-config.ts` BACKENDS 表）。
+  - **后端切换器（七栈，2026-12-07 扩容 + 1.C-4 收口）**：aspnetcore `:5104` / springboot `:5105` / rails `:5106` / fastapi `:5107` / laravel `:5110` / go `:5111`；prod 域名 `saas-<stack>.xiangru.uk` 家族域全七栈同式（`backend-config.ts` BACKENDS 表）；**nextjs 为真默认（`DEFAULT_BACKEND_KEY`），切换器只挂登录页（1.C-4，2026-12-09 人裁）**。
   - token 互认：JWT 由家族统一签发（`saas.tenant` 里的 accessToken 对各后端通用）。
 - **演化注记（2026-09-22 漂移修复 + msw 收尾后）**：CLAUDE.md 原写「msw fixtures 直连、默认 springboot :5105」，已同步至「2026-09-17 msw 仓删除、默认 nextjs :5101、单测真链路」；`Dockerfile` clone msw 残留步骤已于 2026-09-22 清理并切 `npm ci`（`.npmrc` install-links workaround 一并删除）。当前生效路径以 `src/api/backend-config.ts` 为准。
 - **外部依赖**：PostgreSQL（仅经后端间接依赖；测试链用 `saas_dev` 三库分层约定）；无直接第三方服务。
@@ -127,7 +126,7 @@ sequenceDiagram
 | key | 用途 | 缺失时的行为 |
 |---|---|---|
 | `VITE_API_BASE_URL` | 后端单 URL（build 期烘焙） | `env.ts` 回落 `""`，再由 `backend-config.ts` 兜到 `http://localhost:5101` |
-| `VITE_API_MODE` | UI 显示标签（不参与路由） | 默认 `"msw"`（`env.ts`）/ `.env.example` 写 `nextjs` |
+| `VITE_API_MODE` | UI 显示标签（不参与路由） | 默认 `"nextjs"`（`env.ts` / `.env.example` 同值） |
 | `VITE_DEV_PORT` | Vite dev server 端口 | vite.config.ts：非空才采纳，否则固定 `5102`（防静默兜底为空串） |
 | `VITE_LOGIN_CLIENT_ID` | 登录页 clientId 兜底（ADR-0030 B 方案），值须 = `oauth_client.client_id` | `.env.example` / Dockerfile 写 `saas-console` |
 | `DATABASE_URL` | 仅测试链：global-setup 灌种子目标库 | **fail-fast**——只认 process.env，禁 `.env.local` 回落（防误灌真库） |

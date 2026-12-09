@@ -10,6 +10,8 @@
 // lab 后端 pre-code 后把浏览器送到 /login?code=&redirect_uri=&state=，
 // 登录成功后 302 redirect_uri?code&state 回 RP；无参数时行为不变。
 // （完整 SSO 矩阵的端到端属于 Phase 3 SSO E2E 边界。）
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -327,9 +329,10 @@ describe("登录页后端切换器", () => {
     return btn as HTMLElement;
   }
 
-  it("渲染 BackendBadge，未选择时显示 env 默认", () => {
+  // 1.C-4（2026-12-09 人裁）：env 默认项退役，nextjs 即真默认——未选择显示 nextjs
+  it("渲染 BackendBadge，未选择时默认显示 nextjs（真默认）", () => {
     renderLogin();
-    expect(badgeTrigger().textContent).toContain("(env 默认)");
+    expect(badgeTrigger().textContent).toContain("nextjs");
   });
 
   it("选 springboot -> localStorage 持久化 + 触发按钮显示 springboot", () => {
@@ -342,13 +345,24 @@ describe("登录页后端切换器", () => {
     expect(badgeTrigger().textContent).toContain("springboot");
   });
 
-  it("切回 env 默认 -> localStorage 清除", () => {
-    localStorage.setItem("saas.api.backend", "springboot");
+  it("无「env 默认」项、七栈齐全；存储无效 key（跨构建遗留）归一显示默认 nextjs；app-shell 内页无挂载", () => {
+    const appShellSrc = readFileSync(
+      resolve(process.cwd(), "src/components/app/app-shell.tsx"),
+      "utf8",
+    );
+    expect(appShellSrc).not.toContain("BackendBadge");
+    const loginSrc = readFileSync(resolve(process.cwd(), "src/pages/LoginPage.tsx"), "utf8");
+    expect(loginSrc).toContain("BackendBadge");
+
+    localStorage.setItem("saas.api.backend", "legacy-nginx");
     renderLogin();
-    expect(badgeTrigger().textContent).toContain("springboot");
+    expect(badgeTrigger().textContent).toContain("nextjs");
+    expect(badgeTrigger().textContent).not.toContain("legacy-nginx");
     fireEvent.pointerDown(badgeTrigger(), { button: 0, ctrlKey: false, pointerType: "mouse" });
-    fireEvent.click(screen.getByText("env 默认（部署配置）"));
-    expect(localStorage.getItem("saas.api.backend")).toBeNull();
-    expect(badgeTrigger().textContent).toContain("(env 默认)");
+    expect(screen.queryByText("env 默认（部署配置）")).toBeNull();
+    // 触发器标签与下拉项都含 nextjs → AllBy（文本两处出现）
+    for (const key of ["nextjs", "aspnetcore", "springboot", "rails", "fastapi", "laravel", "go"]) {
+      expect(screen.getAllByText(key).length).toBeGreaterThan(0);
+    }
   });
 });

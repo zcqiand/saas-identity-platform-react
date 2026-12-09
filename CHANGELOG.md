@@ -4,6 +4,22 @@
 
 ## [Unreleased]
 
+- refactor(1.C-4 切换器登录页收口·2026-12-09 人裁，镜像正典 saasp 1.A⑯ acb0443)：
+  - **nextjs 即真默认**：`backend-config.ts` 增 `DEFAULT_BACKEND_KEY = "nextjs"`，
+    `getSelectedBackend()` 未选/无效 key（含跨构建遗留）浏览器档归一 nextjs，
+    SSR 档仍返 ""（env 同源语义不归一）；「env 默认（部署配置）」下拉项退役
+  - **切换器只放登录界面**：`app-shell.tsx` footerExtras 挂载与 import 整撤
+    （内页授权面不露切换器）；登录页挂载不动
+  - 下拉加宽 `w-56` → `w-80`（七栈长 URL 不折行）
+  - TDD：`tests/unit/backend-config.test.ts` 增「1.C-4 真默认 nextjs 归一」4 例
+    （jsdom 全仓档：SSR 用 `vi.stubGlobal` 双删 window/localStorage 模拟）；
+    `tests/integration/login.test.tsx` 2 条旧 env-默认契约测试翻转 + 增
+    app-shell/login 源文件挂载面断言合并例（红证两轮在册：L3 缺导出红 →
+    旧断言 L4 红 → 实现转绿）
+  - ARCHITECTURE.md 随批重制（2026-12-09 用户令：自动重制非清理）——切换器段
+    更新为七栈+真默认 nextjs+仅登录页挂载
+  - 兄弟仓同步清单：saas-vue / saas-angular / lab-react / lab-vue / lab-angular
+    （1.C-4 同批回放随推）；正典=saasp acb0443
 - refactor(计数卡第三批·2026-12-08 人裁)：AdminUsersListPage「用户列表 (N)」与
   MenuTreePage「菜单树 (N 项)」卡片级复述计数退役——页头 h1 已承载单标题，
   计数与列表本体冗余（AppListPage 第四处同款先例）。
