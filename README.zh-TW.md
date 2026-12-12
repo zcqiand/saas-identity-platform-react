@@ -1,6 +1,6 @@
 # SaaS 多租戶多應用身份平臺 · React 前端
 
-[简体中文](README.md) | 繁體中文 | [English](README.en.md) | [日本語](README.ja.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | 繁體中文 | [日本語](README.ja.md)
 
 SaaS 多租戶多應用身份平臺的 React 前端 —— Vite + shadcn/ui，env 驅動單 URL（ADR-0014）。
 

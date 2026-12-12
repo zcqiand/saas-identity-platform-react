@@ -1,64 +1,64 @@
-# SaaS 多租户多应用身份平台 · React 前端
+# SaaS Multi-Tenant Multi-App Identity Platform · React Frontend
 
-简体中文 | [繁體中文](README.zh-TW.md) | [English](README.en.md) | [日本語](README.ja.md)
+English | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
 
-SaaS 多租户多应用身份平台的 React 前端 —— Vite + shadcn/ui，env 驱动单 URL（ADR-0014）。
+The React frontend of the SaaS Multi-Tenant Multi-App Identity Platform — Vite + shadcn/ui, env-driven single URL (ADR-0014).
 
-本仓为《React从入门到项目实践》（亚马逊电子书）案例二「SaaS 多租户多应用身份平台」（第 39-42 章）的可运行配套工程，是书稿代码块的 **source of truth**。
+This repository is the runnable companion project for Case 2 "SaaS Multi-Tenant Multi-App Identity Platform" (Chapters 39-42) of "React: From Basics to Real-World Projects" (Amazon eBook), and serves as the **source of truth** for the book's code blocks.
 
-## 快速开始
+## Quick Start
 
 ```bash
-npm install        # 安装依赖
-npm test           # 全量测试（无 Key / 无 Docker / 无网可跑）
-npm run dev        # 本地开发（Vite）
-npm run build      # 生产构建
+npm install        # Install dependencies
+npm test           # Full test suite (runs without keys / Docker / network)
+npm run dev        # Local development (Vite)
+npm run build      # Production build
 ```
 
-以上为前端本仓；完整跑通业务链路还需按各章说明启动配套后端与数据库（见第 39 章）。
+The above covers this frontend repo only; to run the full business chain end to end, also start the companion backend and database as described in the respective chapters (see Chapter 39).
 
-## 功能特性
+## Features
 
-- 多租户 / 多应用 / 用户 / 角色 / 菜单 / API Key / 审计事件管理页
-- orval 读 shared 仓 OpenAPI 生成 `src/api/endpoints/`（axios 具名函数）
-- v0.3.0 后端配置塌缩到 env：`src/api/env.ts` 唯一适配点 + `backend-config.ts` 3 个 getter
+- Management pages for tenants / apps / users / roles / menus / API keys / audit events
+- orval reads the shared repo's OpenAPI to generate `src/api/endpoints/` (named axios functions)
+- Since v0.3.0, backend config collapses into env: `src/api/env.ts` as the single adapter point + 3 getters in `backend-config.ts`
 
-## 技术栈
+## Tech Stack
 
-| 技术 | 版本 |
+| Technology | Version |
 | :--- | :--- |
 | React | ^19.0.0 |
 | React Router DOM | ^7.0.0 |
 | @tanstack/react-query | ^5.62.0 |
-| orval（axios client） | ^7.5.0 |
+| orval (axios client) | ^7.5.0 |
 | ajv | ^8.20.0 |
 | TypeScript | 5.7 |
 | Vite | ^6.0.0 |
 | Vitest | ^2.1.0 |
 | Tailwind CSS | ^4.3.3 |
 
-> 依赖版本与 `version-lock.json` 的 `version_lock` 一致，不引入 lock 外的库。
+> Dependency versions match the `version_lock` in `version-lock.json`; no libraries outside the lock are introduced.
 
-## 配套书籍及章节映射
+## Companion Books and Chapter Mapping
 
-> 同一案例仓后续接入其他书籍时，在此节下新增书籍小节。
+> When other books are later linked to this case-study repo, add a new book subsection under this section.
 
-### 《React从入门到项目实践》（亚马逊电子书）
+### "React: From Basics to Real-World Projects" (Amazon eBook)
 
-- 书稿基线：tag `v0.3.44-20260925`（冻结，正文代码清单以此为准）
-- 书稿定位：案例二「SaaS 多租户多应用身份平台」，覆盖第 39-42 章
+- Book baseline: tag `v0.3.44-20260925` (frozen; code listings in the book follow it)
+- Book positioning: Case 2 "SaaS Multi-Tenant Multi-App Identity Platform", covering Chapters 39-42
 
-| 章 | 主题 | 对应源文件 |
+| Chapter | Topic | Source Files |
 | :--- | :--- | :--- |
-| 39 | 案例二：SaaS 架构与多租户 | `src/pages/TenantListPage.tsx`、`src/components/tenant-switcher.tsx` |
-| 40 | 案例二：登录认证与 RBAC 菜单授权 | `src/pages/LoginPage.tsx`、`src/pages/RoleMenuGrantPage.tsx` |
-| 41 | 案例二：用户管理与应用集成 | `src/pages/UserListPage.tsx`、`src/pages/AppListPage.tsx` |
-| 42 | 全栈项目总结与部署 | — |
+| 39 | Case 2: SaaS architecture and multi-tenancy | `src/pages/TenantListPage.tsx`, `src/components/tenant-switcher.tsx` |
+| 40 | Case 2: login authentication and RBAC menu authorization | `src/pages/LoginPage.tsx`, `src/pages/RoleMenuGrantPage.tsx` |
+| 41 | Case 2: user management and app integration | `src/pages/UserListPage.tsx`, `src/pages/AppListPage.tsx` |
+| 42 | Full-stack project wrap-up and deployment | — |
 
-## 快速链接
+## Quick Links
 
-- [CLAUDE.md](CLAUDE.md) — 开发约定与编码规范
-- [系统架构.md](docs/ARCHITECTURE.md) — 结构 / 边界 / 数据流 / 决策
-- [功能规格.md](docs/functions/function-tree.md) — 功能名称、描述与验收标准
-- [未来开发计划](PLAN.md) — 待办与迭代方向
-- [更新日志](CHANGELOG.md) — 版本变更记录
+- [CLAUDE.md](CLAUDE.md) — Development conventions and coding standards
+- [Architecture](docs/ARCHITECTURE.md) — Structure / Boundaries / Data Flow / Decisions
+- [Function Spec](docs/functions/function-tree.md) — Feature names, descriptions, and acceptance criteria
+- [Future Development Plan](PLAN.md) — TODOs and iteration roadmap
+- [Changelog](CHANGELOG.md) — Version change history
