@@ -1,19 +1,22 @@
 {
-  "current_task": "切换器七栈 mirror debt 清偿：本仓 BACKENDS 三→七栈扩容已落（2026-12-07 人裁批回修）；saas-vue mirror 另批",
+  "current_task": "1.C-5 OAuth 回跳 backend 参数发送端镜像波（2026-12-13 人裁「回传 backend 参数接线」后续）：本仓发送端已落，vue/angular 发送端 + lab 三仓接收端随波",
   "done": [
-    "backend-config.ts 七栈扩容（rails 5106/fastapi 5107/laravel 5110/go 5111 + prod 域名表）+ tests/unit/backend-config.test.ts 5 例 TDD（L4 红证 23:01 → 全量门 exit 0）；CHANGELOG 记档"
+    "发送端落地：src/lib/sso-return-url.ts 新建（正典镜像 saasp buildSsoReturnUrl）+ LoginPage.tsx 四处回跳构造收口（auto-return/已登录跳板/onSubmit oauthReturn/onSubmit 跳板）",
+    "TDD：tests/integration/sso-return-url.test.ts 3 例 + oauth-return-backend.dom.test.tsx 2 例（auto-return 零网络接线钉，href Proxy）；红证 L4（接线 2 例断言红 backend 键缺失）→ phase --to green → 全门 L0-L5 exit 0",
+    "CHANGELOG [Unreleased] 首条 + 兄弟仓同步清单（vue/angular 发送端 + lab 三仓接收端）",
+    "伴生运维：5101 旧 dev server（12-12 起，连错库）fail-fast 拦截后停掉，gate 自拉 saas_test 同源实例复用"
   ],
   "next": [
-    "push master；tag 部署待人裁（prod 切换器生效面）"
+    "saas-vue / saas-angular 发送端同形回放（红测试已落盘，L4 红证随 5101 串行窗口推进）",
+    "lab-react / lab-vue / lab-angular 接收端落地回放（键名 lab.backend.override，导出 getActiveBackend/setBackendOverride）",
+    "push；切换器总账 _work/2026-12-07-switcher-seven-stack-sync-ledger.md 1.C-5 表更新"
   ],
-  "open_questions": [
-    "prod UPDATE 待人批（ADR-0057 收官件）"
-  ],
+  "open_questions": [],
   "dont": [
+    "切换器面不挂功能 ID（1.A⑯/1.B㉒ 人裁先例：dev 诊断工具）",
     "禁私改 nextjs（对齐令：nextjs 有问题报人裁）",
-    "禁 rerun lab-react CI junction 红跑（已知竞态家族，等真修批）",
-    "vue/angular 同款回放禁顺手做（挂账另批）"
+    "saas 前端三仓 L4 共占 5101/saas_test 必须串行"
   ],
   "active_branch": "master",
-  "last_session_summary": "两态批 T11 react 复验（零改动，全门绿）"
+  "last_session_summary": "1.C-5 发送端：sso-return-url 单点 + 四处收口，全门绿"
 }

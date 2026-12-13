@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- feat(1.C-5 OAuth 回跳 backend 参数发送端·2026-12-13 人裁，正典镜像 saasp
+  buildSsoReturnUrl)：登录页四处 OAuth 回跳构造（auto-return useEffect / 已登录
+  跳板 authorize / onSubmit oauthReturn / onSubmit 跳板）统一收口
+  `src/lib/sso-return-url.ts` `buildSsoReturnUrl(redirectUri, code, state)`——
+  切换器选择随回跳以 `?backend=<key>` 传给 RP（lab 侧接收端在 state 校验通过后
+  落地自家选择）。`getSelectedBackend()` 调用时实时读（客户端恒有值真默认 nextjs
+  归一；SSR 返 "" 省略键）。TDD：`tests/integration/sso-return-url.test.ts` 3 例 +
+  `tests/integration/oauth-return-backend.dom.test.tsx` 2 例（auto-return 路径
+  零网络接线钉，href Proxy 手法镜像 login.test.tsx；红证 L4 在册）。
+  兄弟仓同步清单：saas-vue / saas-angular（发送端同形回放）；lab-react /
+  lab-vue / lab-angular（接收端落地回放，键名 lab.backend.override）。正典=saasp。
 - refactor(1.C-4 切换器登录页收口·2026-12-09 人裁，镜像正典 saasp 1.A⑯ acb0443)：
   - **nextjs 即真默认**：`backend-config.ts` 增 `DEFAULT_BACKEND_KEY = "nextjs"`，
     `getSelectedBackend()` 未选/无效 key（含跨构建遗留）浏览器档归一 nextjs，
