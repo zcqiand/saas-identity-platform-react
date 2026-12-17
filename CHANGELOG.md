@@ -2,6 +2,10 @@
 
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+历史版本（tag 底账，明细见 git log；本表自 2026-12-17 起记）：
+
+- `v0.3.53-20261217`（2026-12-17）— fix(sso): OAuth 跳板已登录自动 authorize 死循环根修（fire-once 守卫 + 401 清死会话）
+
 ## [Unreleased]
 
 - fix(sso): **OAuth 跳板已登录自动 authorize 死循环根修（2026-12-17 prod 事故，
