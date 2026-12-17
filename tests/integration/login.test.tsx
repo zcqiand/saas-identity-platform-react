@@ -13,6 +13,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
+import type { MockInstance } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -317,6 +318,50 @@ describe("M01.F04.I03 OAuth code 回跳", () => {
       loc.restore();
     }
   }, 90_000);
+});
+
+// === M01.F04.I03 OAuth 跳板已登录自动 authorize（2026-12-17 prod 死循环回归锁）===
+//
+// prod 事故：已登录用户带 ?redirect_uri=&state=&client_id= 跳板 URL 落登录页，
+// 会话 token 过期（TTL 3600s）→ authorize 401 →（旧实现缺陷双拼）
+// ① useEffect 3 依赖 authorizeMut（每 render 新对象）+ mutation 状态变化本身
+//   触发 re-render → effect 无限重跑 → 2692+ 次 authorize xhr 风暴；
+// ② 401 拦截器对 auth-flow + /login 面故意不清会话（防登录中误踢），死会话
+//   永不清理 → isAuthenticated 恒 true → 风暴无自愈出口。
+// 回归锁①：authorize 只发一次；回归锁②：401 清 saas.* 死会话（保留切换器键）。
+describe("M01.F04.I03 OAuth 跳板已登录自动 authorize（死循环回归锁）", () => {
+  function jumpUrl() {
+    return "/login?redirect_uri=https%3A%2F%2Flab-react.xiangru.uk%2Flogin&state=csrf&client_id=lab-management";
+  }
+  function authorizeCalls(postSpy: MockInstance) {
+    return postSpy.mock.calls.filter(([url]) => url === "/api/v1/oauth/authorize").length;
+  }
+
+  it("authorize 401（过期/异签 token）只发一次——不随 mutation 状态 re-render 无限重发", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const postSpy = vi
+      .spyOn(axios, "post")
+      .mockRejectedValue(
+        axiosErrorWith(401, { code: "UNAUTHORIZED", message: "Bearer sub required for authorize" }),
+      );
+    renderLogin(jumpUrl());
+    await waitFor(() => expect(authorizeCalls(postSpy)).toBeGreaterThanOrEqual(1));
+    // 401 后清死会话 → isAuthenticated 翻 false → effect 早退；再给 200ms 观察窗。
+    // 旧实现（authorizeMut 每 render 新对象 + 死会话不清）此窗口内调用数会暴增。
+    await new Promise((r) => setTimeout(r, 200));
+    expect(authorizeCalls(postSpy)).toBe(1);
+  }, 30_000);
+
+  it("authorize 401（死 token）→ 清 saas.* 会话（保留 saas.api.backend），用户得干净表单重登", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(axios, "post").mockRejectedValue(
+      axiosErrorWith(401, { code: "UNAUTHORIZED", message: "Bearer sub required for authorize" }),
+    );
+    localStorage.setItem("saas.api.backend", "springboot");
+    renderLogin(jumpUrl());
+    await waitFor(() => expect(localStorage.getItem("saas.tenant")).toBeNull());
+    expect(localStorage.getItem("saas.api.backend")).toBe("springboot");
+  }, 30_000);
 });
 
 // 2026-09-12：登录页「当前后端模式」静态标签 → BackendBadge 切换器

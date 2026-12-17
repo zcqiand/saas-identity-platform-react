@@ -11,7 +11,7 @@
 // （lab RP 经 /api/auth/sso/authorize 领 code 后跳来）。saas 认证资源所有者后，
 // 302 redirect_uri?code&state（§4.1.2）原样透传给 RP。镜像 saas-nextjs app/login。
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,7 +24,7 @@ import { BackendBadge } from "@/components/app/backend-badge";
 // 2026-09-11 ④：authorize 切真源（barrel 死桩会假成功跳 RP——假 code）
 import { useOAuthAuthorize } from "@/api/endpoints/oauth/oauth";
 import { useSessionsLogin } from "@/api/endpoints/auth/auth";
-import { toApiError } from "@/api/http-client";
+import { toApiError, clearStaleSession } from "@/api/http-client";
 import { buildSsoReturnUrl } from "@/lib/sso-return-url";
 import { toast } from "sonner";
 
@@ -103,6 +103,11 @@ export function LoginPage() {
   // 而 useEffect 2 在 Render 2 同步 window.location.href = auth-code-1,后写覆盖
   // 先写取决于网络 RTT,测试断言 last-write code=auth-code-1 偶发挂。改用 URL
   // 字面直接判 (避免依赖 useEffect 1 的 state 更新顺序)。
+  // 2026-12-17 prod 死循环事故回归（2692+ authorize xhr）：authorizeMut 每 render
+  // 新对象 + mutation 状态变化触发 re-render → 本 effect 会无限重跑；authorize
+  // 401（过期/异签 token）时拦截器又不清会话（/login 面豁免）→ 风暴无自愈出口。
+  // 双修：fire-once 守卫（每 mount 至多发一次）+ 401 清死会话（用户得干净表单）。
+  const autoAuthorizeFiredRef = useRef(false);
   useEffect(() => {
     if (oauthReturn) return; // 已有 code,走上面的回跳逻辑
     const sp = new URLSearchParams(window.location.search);
@@ -112,6 +117,8 @@ export function LoginPage() {
     const clientId = sp.get("client_id") ?? "";
     if (!redirectUri || !clientId) return; // 非 OAuth 跳板 URL
     if (!isAuthenticated) return; // 未登录,显示表单让用户输密码
+    if (autoAuthorizeFiredRef.current) return; // fire-once：失败也不重发
+    autoAuthorizeFiredRef.current = true;
     void (async () => {
       try {
         const res = await authorizeMut.mutateAsync({
@@ -127,6 +134,11 @@ export function LoginPage() {
         window.location.href = target.toString();
       } catch (err) {
         console.error("[SSO/login] oauth authorize (logged-in user) failed:", err);
+        if (toApiError(err).status === 401) {
+          // 死会话（过期/异签 token）：清 saas.*（保留切换器键），用户重登即愈。
+          // 不导航——本页就是登录页。
+          clearStaleSession();
+        }
         // 留在登录页让用户手动重试输密码
       }
     })();

@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+- fix(sso): **OAuth 跳板已登录自动 authorize 死循环根修（2026-12-17 prod 事故，
+  2692+ authorize xhr 风暴）**——已登录用户带 `?redirect_uri=&state=&client_id=`
+  落登录页，会话 token 过期（TTL 3600s）→ authorize 401；双重缺陷拼成风暴：
+  ①useEffect 3 依赖 `authorizeMut`（每 render 新对象）+ mutation 状态变化本身
+  触发 re-render → effect 无限重跑；②401 拦截器对 auth-flow+/login 面故意不清
+  会话（防登录中误踢）→ 死会话永不清 → 风暴无自愈出口。修：fire-once 守卫
+  （`autoAuthorizeFiredRef`，每 mount 至多发一次）+ 401 时 `clearStaleSession()`
+  （从 http-client `handleUnauthorized` 提取导出，清 `saas.*` 保留
+  `saas.api.backend`，不清导航）——用户拿到干净表单重登即愈。TDD：2 回归锁
+  （authorize 401 只发一次 / 401 清死会话）红证 L4 在册。后端无恙实锤：新
+  token 打 saasp-springboot authorize 200 出 code。兄弟仓判定：nextjs 基准无此
+  effect（零改动）；vue onMounted 单发无风暴（零改动，401 死会话表现=停留
+  登录页可手动重登，不成风暴）。
+
 - feat(1.C-5 OAuth 回跳 backend 参数发送端·2026-12-13 人裁，正典镜像 saasp
   buildSsoReturnUrl)：登录页四处 OAuth 回跳构造（auto-return useEffect / 已登录
   跳板 authorize / onSubmit oauthReturn / onSubmit 跳板）统一收口

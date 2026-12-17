@@ -40,12 +40,11 @@ export function toApiError(err: unknown): ApiError {
  * （tenant-context → http-client 不能反向指）。
  */
 
-/** 401 时清本地会话并跳登录页（保留后端切换选择）。 */
-function handleUnauthorized(): void {
-  // 2026-09-13 修 prod 登录死循环（同 saas-vue 报告）：此处曾删 `saas.react.session`
-  // 等旧 schema 键名，而 tenant-context 实际持久化在 `saas.tenant` —— 401 从未
-  // 清掉真会话 → /login 守卫见 isAuthenticated=true 又送回 /tenants →
-  // me/tenants 401 → location.assign("/login") → 无限跳。改扫全部 saas.* 键。
+/** 清 saas.* 死会话（保留 saas.api.backend 切换器选择）。
+ * 2026-12-17 从 handleUnauthorized 提取导出：OAuth 跳板 authorize 401
+ * （过期/异签 token）时 LoginPage 在不清导航的前提下调用，让用户拿到
+ * 干净表单重登——死会话不清曾致自动 authorize 无限重发风暴（2692+ xhr）。 */
+export function clearStaleSession(): void {
   try {
     const stale: string[] = [];
     for (let i = 0; i < window.localStorage.length; i++) {
@@ -56,6 +55,15 @@ function handleUnauthorized(): void {
   } catch {
     /* localStorage 不可用：ignore */
   }
+}
+
+/** 401 时清本地会话并跳登录页（保留后端切换选择）。 */
+function handleUnauthorized(): void {
+  // 2026-09-13 修 prod 登录死循环（同 saas-vue 报告）：此处曾删 `saas.react.session`
+  // 等旧 schema 键名，而 tenant-context 实际持久化在 `saas.tenant` —— 401 从未
+  // 清掉真会话 → /login 守卫见 isAuthenticated=true 又送回 /tenants →
+  // me/tenants 401 → location.assign("/login") → 无限跳。改扫全部 saas.* 键。
+  clearStaleSession();
   window.location.assign("/login");
 }
 
